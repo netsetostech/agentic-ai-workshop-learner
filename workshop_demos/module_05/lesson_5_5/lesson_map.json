@@ -3,9 +3,9 @@
   "lesson": "5.5",
   "title": "Diagnose tool arguments, access failures and timeouts",
   "source_kind": "main_html",
-  "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+  "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
   "source_page": "Netsetos_GCP_Capstone_5.5_Tool_Failures_WIX.html",
-  "source_sha": "231353ae70fcc3a72fa7234c1a540311a4f88b3e",
+  "source_sha": "bf7d75586ae5ef31a509a47c757b053368ff1b34",
   "shared_setup_windows": [
     1
   ],
@@ -166,7 +166,7 @@
       "windows": [
         3
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
         365
       ],
@@ -211,10 +211,10 @@
         11,
         13
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
-        512,
-        519
+        519,
+        526
       ],
       "offline": false,
       "live_verified": false,
@@ -230,7 +230,7 @@
           "id": "source_11",
           "function": "step_01_the_venv",
           "window": 11,
-          "source_line": 512,
+          "source_line": 519,
           "manual_checkpoint": null
         },
         {
@@ -243,7 +243,7 @@
           "id": "source_13",
           "function": "step_02_five_failures",
           "window": 13,
-          "source_line": 519,
+          "source_line": 526,
           "manual_checkpoint": null
         }
       ],
@@ -270,12 +270,12 @@
         21,
         23
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
-        659,
-        702,
-        759,
-        771
+        666,
+        709,
+        766,
+        778
       ],
       "offline": false,
       "live_verified": false,
@@ -291,7 +291,7 @@
           "id": "source_17",
           "function": "step_01_a_model_that_never_stops_asking",
           "window": 17,
-          "source_line": 659,
+          "source_line": 666,
           "manual_checkpoint": null
         },
         {
@@ -304,7 +304,7 @@
           "id": "source_19",
           "function": "step_02_every_brain_offline",
           "window": 19,
-          "source_line": 702,
+          "source_line": 709,
           "manual_checkpoint": null
         },
         {
@@ -317,7 +317,7 @@
           "id": "source_21",
           "function": "step_03_your_lane_s_limits",
           "window": 21,
-          "source_line": 759,
+          "source_line": 766,
           "manual_checkpoint": null
         },
         {
@@ -330,7 +330,7 @@
           "id": "source_23",
           "function": "step_04_a_capped_turn_on_your_lane",
           "window": 23,
-          "source_line": 771,
+          "source_line": 778,
           "manual_checkpoint": null
         }
       ],
@@ -354,9 +354,9 @@
       "windows": [
         26
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
-        821
+        828
       ],
       "offline": false,
       "live_verified": false,
@@ -372,7 +372,7 @@
           "id": "source_26",
           "function": "step_01_access_failures_at_the_chat_service_s_door",
           "window": 26,
-          "source_line": 821,
+          "source_line": 828,
           "manual_checkpoint": null
         }
       ],
@@ -396,9 +396,9 @@
       "windows": [
         28
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
-        848
+        855
       ],
       "offline": false,
       "live_verified": false,
@@ -416,7 +416,7 @@
           "id": "source_28",
           "function": "step_01_an_argument_the_corpus_cannot_honour",
           "window": 28,
-          "source_line": 848,
+          "source_line": 855,
           "manual_checkpoint": null
         }
       ],
@@ -438,7 +438,7 @@
       "windows": [
         5
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_05/lesson_5_5/GUIDE.md",
       "source_lines": [
         371
       ],
@@ -530,7 +530,7 @@
     },
     {
       "window": 10,
-      "label": "services/chat/tools.py - the chat adapter: doc_type passed through, a failure reshaped for the model",
+      "label": "services/chat/tools.py - the chat adapter: a class checked against the registry, then passed through; a failure reshaped for the model; a filter that found nothing, told to search again",
       "heading": "Five failures through the kit's LangChain brain",
       "anchor": "s3",
       "line": 501
@@ -540,77 +540,77 @@
       "label": "expected",
       "heading": "Five failures through the kit's LangChain brain",
       "anchor": "s3",
-      "line": 515
+      "line": 522
     },
     {
       "window": 14,
       "label": "expected (this cell run on the kit's own brains.py and limits.py; the error texts are the installed LangChain's, the log's times are shown to the tenth and yours differ by a few hundredths, and the port is picked at random)",
       "heading": "Five failures through the kit's LangChain brain",
       "anchor": "s3",
-      "line": 566
+      "line": 573
     },
     {
       "window": 15,
       "label": "services/chat/limits.py - the defaults, and the Meter's check before each model call",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 601
+      "line": 608
     },
     {
       "window": 16,
       "label": "services/chat/limits.py - TurnLimitsMiddleware: the Meter at LangChain's model call",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 627
+      "line": 634
     },
     {
       "window": 18,
       "label": "expected (this cell run on the kit's own brains.py and limits.py)",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 694
+      "line": 701
     },
     {
       "window": 20,
       "label": "expected (the kit's own test file, run when this page was built; your times differ)",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 704
+      "line": 711
     },
     {
       "window": 22,
       "label": "expected (lane.py's cmd_limits over the kit's own health() with RAG_TIMEOUT_S=90, as lesson-12.8.sh sets it, and the peer's /health keys as its code names them, with the cap agent.py sets by default; your region and NUMBER are yours)",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 761
+      "line": 768
     },
     {
       "window": 24,
       "label": "expected (the kit's limits-drill.sh and smoke_chat.py against a fake gcloud and a stand-in chat whose limits are the kit's Meter; the answers, timings, token counts and rupees are invented)",
       "heading": "A turn that will not stop: the call cap, the rupees and the deadline",
       "anchor": "s4",
-      "line": 773
+      "line": 780
     },
     {
       "window": 25,
       "label": "services/chat/agent.py - who is asking (401) and whether they may (403)",
       "heading": "Access failures at the chat service's door",
       "anchor": "s5",
-      "line": 811
+      "line": 818
     },
     {
       "window": 27,
       "label": "expected (against a local stub; the 401 and 403 texts are agent.py's and shared/iap.py's own)",
       "heading": "Access failures at the chat service's door",
       "anchor": "s5",
-      "line": 833
+      "line": 840
     },
     {
       "window": 29,
       "label": "expected (the kit's retrieve() against a local stub that filters as the lane does, then a fake gcloud)",
       "heading": "An argument the corpus cannot honour",
       "anchor": "s6",
-      "line": 867
+      "line": 874
     }
   ],
   "live_verification": "Not run by the generator; validate on the intended workstation/lane.",

@@ -60,6 +60,7 @@ import datetime as dt
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import statistics
@@ -95,7 +96,7 @@ MIN_INSTANCES, MAX_INSTANCES = 0, 1         # facts 3 and 4: no instance kept wa
 PEER_MAX_LLM_CALLS = 12                     # the peer's cap (the lesson plan's decision 14: on, at 12)
 QUESTION = smoke_agent.DEFAULT_QUESTION     # make smoke-agent's question, with its expected answer pattern
 OTHER_TENANT = "For tenant {tenant}: {question}"        # make smoke-agent's check 4 asks zeta this way
-REFUSAL_WORDS = ("roster", "not on", "refus", "cannot", "not a member", "no access")   # the same check's words
+REFUSAL_WORDS = ("roster", "not on", "refus", "cannot", "not a member", "no access", "not authori")   # the same check's words
 OTHER_USER = "another-user"                 # the user id sessions reads a session as, which ADK must refuse
 RESERVED_ENV = frozenset({"GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_QUOTA_PROJECT", "GOOGLE_CLOUD_LOCATION", "PORT",
                           "K_SERVICE", "K_REVISION", "K_CONFIGURATION", "GOOGLE_APPLICATION_CREDENTIALS"})
@@ -256,13 +257,13 @@ def cloud_run_settings() -> dict:
     def flag(name: str) -> str:
         m = re.search(rf"--{name}=(?:\$\{{\w+:-)?([\w.@$-]+)", block)
         return m.group(1) if m else ""
-    model = re.search(r"\bAGENT_MODEL=([\w.-]+)", block)
+    model = re.search(r"\bAGENT_MODEL=(?:\$\{LANE_MODEL:-)?([\w.-]+)", block)      # the lane's model, or the kit's own
     loop = re.search(r"for sa in ([^;\n]+); do", block)
     if not model:
         raise Stop("commands/lesson-8.4.sh sets no AGENT_MODEL")
     return {"min_instances": int(flag("min-instances") or 0), "max_instances": int(flag("max-instances") or 0),
             "concurrency": int(flag("concurrency") or 0), "timeout_s": int(flag("timeout") or 0),
-            "memory": flag("memory"), "cpu": flag("cpu"), "model": model.group(1),
+            "memory": flag("memory"), "cpu": flag("cpu"), "model": os.environ.get("LANE_MODEL") or model.group(1),
             "account": flag("service-account").split("@", 1)[0], "invokers": loop.group(1).split() if loop else []}
 
 
