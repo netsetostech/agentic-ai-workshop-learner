@@ -4,7 +4,7 @@ Read this beside the section-numbered demo files. The prose below follows the ma
 its terminal setup is replaced by the documented Python setup. Read-only code
 and sample output are not executable steps. Sample values are not live results.
 
-Source: the lesson's main page, `Netsetos_GCP_Capstone_1.2_Parse_Chunk_WIX.html`, reviewed at blob `89efcf7cb5d1c6fd37ffa133add6ec2be9423059`. Learners read that page on the course site; this guide keeps its prose.
+Source: the lesson's main page, `Netsetos_GCP_Capstone_1.2_Parse_Chunk_WIX.html`, reviewed at blob `586beb69435cb2257abf416568377f563dcf30c1`. Learners read that page on the course site; this guide keeps its prose.
 
 Before a document can be searched it has to be read, and before it can be cited it has to be cut into pieces small enough to compare with a question. This lesson opens the two steps that do that in DocuMind: the parser that turns a PDF into pages of text through Document AI, and the chunker that turns text into addressed pieces. You will count pages, cut a handbook into clauses, cut an Act into page windows, and compare the pieces two different parsers make of the same document on your own lane.
 
@@ -16,7 +16,7 @@ Before a document can be searched it has to be read, and before it can be cited 
 
 - Parse: Document AI, chosen by residency
 
-- Count pages first: slices, and the 250-page line
+- Count pages first: slices, and the inline ceiling
 
 - Chunk by section: the handbook becomes 283 clauses
 
@@ -64,7 +64,7 @@ Two of these words are contracts from lesson 1.1 seen from the other side. The l
 
 You need three things open: the DocuMind UI at `https://documind-ui-NUMBER.REGION.run.app` signed in as a roster member, the operator shell you set up in Module 0 (the `rag-shell-venv` environment, the kit at `$DEMO_ROOT` as a clone of the public learner repository, and the restart helper), and a Python cell in that same shell or in Colab with `google-cloud-firestore` installed and Application Default Credentials. Every command on this page is one you run; every output shown is what the lane prints. Where a value belongs to your lane (a project number, a hash), it is written as `NUMBER` or shortened with `...`.
 
-Set up the shell once per session. The block below works on any machine with `git` and `gcloud` signed in. The first time, it clones the kit from the public learner repository, `netsetos/agents_workshop_learner`, into `~/deploy_module_rag`; every session after, it pulls the latest kit. Then it reads your project from the gcloud configuration (so there is nothing to type), moves into the kit, builds the API URL from the project number, and defines two small functions that mint identity tokens. The last line proves the API answers.
+Set up the shell once per session. The block below works on any machine with `git` and `gcloud` signed in. The first time, it clones the kit from the public learner repository, `netsetostech/agentic-ai-workshop-learner`, into `~/deploy_module_rag`; every session after, it pulls the latest kit. Then it reads your project from the gcloud configuration (so there is nothing to type), moves into the kit, builds the API URL from the project number, and defines two small functions that mint identity tokens. The last line proves the API answers.
 
 `PROJECT=` empty means gcloud has no default project on this machine: run `gcloud config set project YOUR-PROJECT-ID` with your real id, then the block again. `ME=` empty means gcloud is not signed in: `gcloud auth login` first. A `ModuleNotFoundError: No module named 'google'` from any `make` target or Python cell, or an `externally-managed-environment` error from the pip line, means this shell is not inside the venv: the prompt should start with `(rag-shell-venv)`, so run the `source` line of the block again. If that line says the file is missing, the environment was never made on this machine: Module 0's install is `python -m pip install -r shared/requirements.txt -r services/ingest/requirements.txt -r services/rag-api/requirements.txt -r services/mcp/requirements.txt`, run inside `rag-shell-venv`; the setup block installs the one package this lesson needs. `adc NOT ok` means Python's own sign-in, Application Default Credentials, cannot read Firestore. The Python cells and every `make` target that reads Firestore use it, and gcloud's sign-in does not cover it. `Reauthentication is needed` in the message means the credentials file is there but your organisation's session rules have expired it; a `make` target reports the same as `RetryError: Timeout of 60.0s exceeded` after a minute of retries. `insufficient authentication scopes` or `credentials were not found` means there is no file, and Python fell back to the machine's own service-account token, which covers the bucket but not Firestore. Either way, run `gcloud auth application-default login --no-launch-browser`, open the link it prints, sign in as the account you use on this lane, paste the code back, and run the block again. A fresh workstation instance (the hostname changes) needs this again, as it needs the venv again. If `gcloud` itself asks you to reauthenticate, run `gcloud auth login`: the two sign-ins are separate, and each can expire on its own. `git clone` failing means this machine cannot reach GitHub. `git pull` refusing with Your local changes would be overwritten means a kit file was edited on this machine: `git -C "$DEMO_ROOT" status` names it, and `git -C "$DEMO_ROOT" stash` sets the edit aside. On a machine where Module 0 copied the kit file by file, the first run keeps that copy as `~/deploy_module_rag-before-git.tgz` and turns the folder into a clone; untracked files, `.terraform` and saved `.tfvars` stay where they are. If your kit lives somewhere else, set `DEMO_ROOT` before the block. A `403` from `print-identity-token` means your account lacks the Service Account Token Creator role on the two accounts; Module 0 granted it to the operator. If your machine has the restart helper from Module 0 (`commands/session-restart.sh` in the kit), `source` it and run `rag_resume` in place of the `export PROJECT` and `export ME` lines: it restores the same values from your saved session and also sets `API_URL`, which you then copy into `API`.
 
@@ -112,13 +112,13 @@ A lane deployed with `RESIDENCY=india` prints the mirror image: `OCR_PROCESSOR` 
 
 You found the one machine that reads every PDF on your lane, and the one setting that chose it. Nothing about the worker's code changes between the two choices; the processor map and the Terraform read the same word. That is what "chosen by residency rather than by preference" means in the parser's first line.
 
-### Count pages first: slices, and the 250-page line
+### Count pages first: slices, and the inline ceiling
 
 The worker counts a PDF's pages before it pays to read one, and two numbers hang on that count.
 
 #### Definition
 
-Reading a PDF's page count is free: the page tree is in the file, and pypdf reads it without rendering anything. The worker does that first, because two decisions need only the number. A file over 250 pages, `MAX_INLINE_PAGES`, cannot finish inside one push request, so it is handed to the batch lane (lesson 1.5). A file under that line is sent to Document AI in slices of 15 pages, because 15 is the online request limit; a 29-page Act is two requests, a 236-page Act is sixteen. Nothing in the corpus crosses 250: the CGST Act, at 236 pages, is the largest.
+Reading a PDF's page count is free: the page tree is in the file, and pypdf reads it without rendering anything. The worker does that first, because two decisions need only the number. A file over the worker's ceiling, `MAX_INLINE_PAGES`, cannot finish inside one push request, so it is handed to the batch lane (lesson 1.5). The ceiling is 250 pages by default and 60 on the lane Module 0 built, with the batch job on: on 9 December 2026 the 86-, 116- and 236-page Acts ran past the 600-second push window inline and were parsed again on every redelivery. A file under that line is sent to Document AI in slices of 15 pages, because 15 is the online request limit; a 29-page Act is two requests, a 236-page Act is sixteen. On your lane the three long Acts cross the ceiling, and the batch job reads them in the same 15-page slices: the CGST Act, at 236 pages, is the largest.
 
 #### The code
 
@@ -134,7 +134,7 @@ Four pages, five chunks: the count is pypdf's, the chunks are Document AI's text
 
 Then take it out of globex again. Globex is the tenant that holds no maternity law: golden row iso-06 asks it for the longest maternity benefit and must be refused, and a copy left here answers it from this Act, which fails that row in every live eval from Module 3 on. `make retire` withdraws a source: its chunks leave the pool and the index, and the object stays in the bucket. Lesson 1.7 reads what it writes.
 
-The worker learned the page count for free, decided the file was small enough for the push lane, sent it to Document AI in one slice, and wrote `pages: 4` on its log line. The same field on the CGST Act's line reads 236 and sixteen requests were made for it; over 250 and the line would have been `ingest_queued_batch` instead.
+The worker learned the page count for free, decided the file was small enough for the push lane, sent it to Document AI in one slice, and wrote `pages: 4` on its log line. The same field on the CGST Act's line reads 236 and sixteen requests were made for it; on your lane it is over the ceiling, so the worker's own line for it is `ingest_queued_batch`, and the batch job writes the parse.
 
 ### Chunk by section: the handbook becomes 283 clauses
 

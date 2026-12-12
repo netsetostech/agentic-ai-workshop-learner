@@ -43,11 +43,11 @@ variable "gemini_quota_override" {
 # WIF provider trusts every repository on GitHub, which is the whole internet.
 # The default names the public kit; a learner's lane names their own fork, the
 # repository whose Actions deploy it (lesson 0.3: infrastructure.py prepare
-# --github-repository <you>/agents_workshop_learner, 13 October 2026), and the
+# --github-repository <you>/agentic-ai-workshop-learner, 13 October 2026), and the
 # numeric id below must be that repository's, so a stale name fails closed.
 variable "github_repository" {
   type        = string
-  default     = "netsetos/agents_workshop_learner"
+  default     = "netsetostech/agentic-ai-workshop-learner"
   description = "owner/repo permitted through Workload Identity Federation"
 }
 
@@ -114,4 +114,32 @@ output "embedding_version" {
 output "retention_days" {
   description = "RETENTION_DAYS for the ingest worker: expire_at = superseded_at + this"
   value       = var.retention_days
+}
+
+# The Case Room's casework worker (terraform/casework.tf, the Case Room report's Phase 3) is off unless asked for:
+# CASEWORK=true on make plan and make up declares its accounts, its work topic and its push subscription, and with
+# CASEWORK_IMAGE (make build pushes REGION-docker.pkg.dev/PROJECT/documind/casework:SHA) its Cloud Run service too.
+# Once on, keep CASEWORK=true on every later plan, as DESK_JOB, or the plan would delete the worker.
+variable "casework" {
+  type        = bool
+  default     = false
+  description = "declare the Case Room's casework worker (casework.tf); with casework_image, its Cloud Run service"
+}
+
+variable "casework_image" {
+  type        = string
+  default     = ""
+  description = "the casework image the worker runs (REGION-docker.pkg.dev/PROJECT/documind/casework:SHA)"
+}
+
+variable "casework_model" {
+  type        = string
+  default     = "gemini-3.6-flash"
+  description = "the model every Case Room role calls on location global (DESK_AGENT_MODEL in the worker)"
+}
+
+variable "lane_model" {
+  type        = string
+  default     = "gemini-3.6-flash"
+  description = "the model the lane's services call on location global (LANE_MODEL, mk/lane.mk). No resource reads it: the saved plan carries it to the apply, which keeps it for the next plan (commands/infrastructure.py)"
 }

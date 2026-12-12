@@ -289,5 +289,104 @@ class IngestBacklogAlert(unittest.TestCase):
         self.assertLess(threshold, 3600, "the backlog pages before the dead-letter queue would, about an hour in")
 
 
+class LaneSwitchesAreKept(unittest.TestCase):
+    """11 December 2026: what an apply was made with is kept for the next plan (terraform/lane-switches.mk)."""
+
+    @staticmethod
+    def plan(**values):
+        return {"variables": {key: {"value": value} for key, value in values.items()}}
+
+    def test_only_the_switches_that_are_on_with_the_case_rooms_image(self):
+        plan = self.plan(batch_job=True, casework=True, casework_image="r/casework:abc", desk_job=False,
+                         reconcile_job="false")
+        self.assertEqual(infra.lane_switches(plan),
+                         {"BATCH_JOB": "true", "CASEWORK": "true", "CASEWORK_IMAGE": "r/casework:abc"})
+        self.assertEqual(infra.lane_switches(self.plan(casework=False, casework_image="r/casework:abc")), {})
+
+    def test_every_guarded_switch_has_a_terraform_name(self):
+        self.assertEqual(set(infra.SWITCH_VARS), set(infra.SWITCHES))
+
+    def test_the_file_is_written_then_removed_when_nothing_is_on(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = infra.write_switches(directory, {"CASEWORK": "true", "BATCH_JOB": "true"})
+            lines = path.read_text().splitlines()
+            self.assertEqual([line for line in lines if "=" in line and not line.startswith("#")],
+                             ["BATCH_JOB = true", "CASEWORK = true"])
+            infra.write_switches(directory, {})
+            self.assertFalse(path.exists())
+
+    def test_make_reads_it_last_and_git_ignores_it(self):
+        kit = Path(__file__).resolve().parents[2]
+        self.assertTrue((kit / "mk" / "lane.mk").read_text().rstrip().endswith("-include $(TF_DIR)/lane-switches.mk"))
+        self.assertIn("terraform/lane-switches.mk", (kit / ".gitignore").read_text().splitlines())
+
+    def test_a_refused_delete_names_the_switches_and_the_admin_list(self):
+        # 11 December 2026: a plan made with an empty ADMIN_EMAILS deletes the alert channel, and the refusal used to
+        # blame the switches alone.
+        expected = {key: "x" for key in infra.CRITICAL}
+        plan = {"variables": {key: {"value": "x"} for key in infra.CRITICAL},
+                "resource_changes": [{"address": "google_monitoring_notification_channel.email[\"a@b.example\"]",
+                                      "type": "google_monitoring_notification_channel",
+                                      "change": {"actions": ["delete"], "before": {}, "after": None}}]}
+        with self.assertRaises(infra.Stop) as stop:
+            infra.inspect_plan(plan, expected)
+        text = str(stop.exception)
+        self.assertIn("google_monitoring_notification_channel.email", text)
+        for needle in ("BATCH_JOB", "CASEWORK", "ADMIN_EMAILS may not be the list of the last apply"):
+            self.assertIn(needle, text)
+
+    def test_the_lanes_model_is_kept_when_it_is_not_the_kits_own(self):
+        # A project that cannot call gemini-3.6-flash names its model once, on make plan; the kit's own is not written.
+        self.assertEqual(infra.lane_switches(self.plan(lane_model="gemini-3.1-flash-lite")),
+                         {"LANE_MODEL": "gemini-3.1-flash-lite"})
+        self.assertEqual(infra.lane_switches(self.plan(lane_model="gemini-3.6-flash", batch_job=True)),
+                         {"BATCH_JOB": "true"})
+        self.assertEqual(infra.lane_switches(self.plan(batch_job=True)), {"BATCH_JOB": "true"})   # a plan before the variable
+        with tempfile.TemporaryDirectory() as directory:
+            path = infra.write_switches(directory, {"LANE_MODEL": "gemini-3.1-flash-lite"})
+            self.assertIn("LANE_MODEL = gemini-3.1-flash-lite", path.read_text().splitlines())
+
+    def test_the_case_rooms_model_is_kept_only_when_given_apart_from_the_lanes(self):
+        on = dict(casework=True, casework_image="r/casework:abc")
+        same = self.plan(lane_model="gemini-3.1-flash-lite", casework_model="gemini-3.1-flash-lite", **on)
+        self.assertEqual(infra.lane_switches(same), {"LANE_MODEL": "gemini-3.1-flash-lite", "CASEWORK": "true",
+                                                     "CASEWORK_IMAGE": "r/casework:abc"})
+        apart = self.plan(lane_model="gemini-3.1-flash-lite", casework_model="gemini-3.1-pro-preview", **on)
+        self.assertEqual(infra.lane_switches(apart)["CASEWORK_MODEL"], "gemini-3.1-pro-preview")
+        default = self.plan(casework_model="gemini-3.6-flash", **on)                # neither named: nothing more to keep
+        self.assertEqual(infra.lane_switches(default), {"CASEWORK": "true", "CASEWORK_IMAGE": "r/casework:abc"})
+        off = self.plan(lane_model="gemini-3.1-flash-lite", casework=False, casework_model="gemini-3.1-pro-preview")
+        self.assertEqual(infra.lane_switches(off), {"LANE_MODEL": "gemini-3.1-flash-lite"})
+
+    def test_every_service_is_deployed_with_the_lanes_model(self):
+        # One name, LANE_MODEL in mk/lane.mk: the API's two settings and the Case Room's follow it in make, the plan
+        # carries it, and deploy-services hands it to each DEPLOY block that starts a service which calls a model.
+        kit = Path(__file__).resolve().parents[2]
+        read = lambda *parts: kit.joinpath(*parts).read_text(encoding="utf-8")      # noqa: E731
+        lane, makefile = read("mk", "lane.mk"), read("Makefile")
+        self.assertIn("\nLANE_MODEL ?= gemini-3.6-flash\nTF_EXTRA_VARS += -var lane_model=$(LANE_MODEL)\n", lane)
+        self.assertLess(lane.index("\nLANE_MODEL ?="), lane.index("-include $(TF_DIR)/lane-switches.mk"))
+        for name in ("GENERATOR_MODEL", "RAG_MODEL_BASE", "CASEWORK_MODEL"):          # a default a makefile set, not one given
+            self.assertIn(f"\nifeq ($(origin {name}),file)\n{name} = $(LANE_MODEL)\nendif\n", lane)
+        self.assertIn("\nGENERATOR_MODEL ?= gemini-3.6-flash\nRAG_MODEL_BASE  ?= gemini-3.6-flash\n", makefile)
+        self.assertIn("\t  LANE_MODEL=$(LANE_MODEL) GENERATOR_MODEL=$(GENERATOR_MODEL) ", makefile)
+        self.assertIn(" LANE_MODEL=$(LANE_MODEL) sh smoke/preflight.sh\n", makefile)
+        self.assertIn("\nCASEWORK_MODEL ?= gemini-3.6-flash\n", read("mk", "casework.mk"))
+        self.assertRegex(read("terraform", "variables.tf"),
+                         r'variable "lane_model" \{\n  type += string\n  default += "gemini-3\.6-flash"\n')
+        self.assertEqual(infra.LANE_MODEL, ("LANE_MODEL", "lane_model", "gemini-3.6-flash"))
+        for script, names in (("lesson-12.5.sh", ("GEN_MODEL",)), ("lesson-12.8.sh", ("CHAT_MODEL", "DESK_AGENT_MODEL")),
+                              ("lesson-8.4.sh", ("AGENT_MODEL",)), ("lesson-12.4.sh", ("RAG_MODEL",))):
+            env = next(line for line in read("commands", script).splitlines() if line.lstrip().startswith("--set-env-vars="))
+            for name in names:
+                self.assertIn(f"|{name}=${{LANE_MODEL:-gemini-3.6-flash}}", env, script)
+        api = read("commands", "lesson-12.2.sh")
+        self.assertIn("|GENERATOR_MODEL=${GENERATOR_MODEL-gemini-3.6-flash}|RAG_MODEL_BASE=${RAG_MODEL_BASE-gemini-3.6-flash}|", api)
+        preflight = read("smoke", "preflight.sh")
+        self.assertIn('MODEL="${LANE_MODEL:-gemini-3.6-flash}"', preflight)
+        self.assertIn('answers) ok "model $MODEL answers on this project" ;;', preflight)
+        self.assertIn("export LANE_MODEL=gemini-3.1-flash-lite", preflight)
+
+
 if __name__ == "__main__":
     unittest.main()

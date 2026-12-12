@@ -5,13 +5,13 @@
   "lesson": "1.1",
   "title": "Understand source, tenant, page and chunk contracts",
   "source_kind": "main_html",
-  "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+  "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
   "source_page": "Netsetos_GCP_Capstone_1.1_Contracts_WIX.html",
-  "source_sha": "77b8143fc03414b24b415247dcdb9fa88ec56b1b",
+  "source_sha": "6808741f8c207d7a41391b6db3f96a821b539a88",
   "shared_setup_windows": [
     1
   ],
-  "source_window_count": 36,
+  "source_window_count": 38,
   "persist_variables": [
     "API",
     "API_URL",
@@ -185,6 +185,10 @@
     {
       "level": 3,
       "heading": "Verify it yourself: the checklist"
+    },
+    {
+      "level": 4,
+      "heading": "Put the lane back: the rehearsal amendment withdrawn, the root object removed"
     }
   ],
   "demos": [
@@ -207,7 +211,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         417
       ],
@@ -253,7 +257,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         482,
         486,
@@ -330,7 +334,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         580,
         616
@@ -376,7 +380,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         670,
         689
@@ -391,7 +395,7 @@
           "subheading": "Do it: one file, two tenants",
           "purpose": "Check ACME first so a missing UI step cannot leave an unexplained Zeta-only run.\n\nExample: upload_same_bytes(cloud) runs after the preceding function in demonstrate().\nFailures propagate; compare the saved/printed evidence with this section.",
           "label": "bash — run in the operator shell, in $DEMO_ROOT",
-          "expected": "5b62d236e0c1...  evals/demo/gratuity_amendment_2026.md\nacme    acme_5b62d236e0c1...    3    3\nzeta    zeta_5b62d236e0c1...    3    3",
+          "expected": "5b62d236d87a...  evals/demo/gratuity_amendment_2026.md\nacme    acme_5b62d236d87a...    3    3\nzeta    zeta_5b62d236d87a...    3    3",
           "adaptations": [
             "Retain the authored contract assertions and exact-generation checks."
           ],
@@ -437,7 +441,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         745,
         756
@@ -498,7 +502,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         824,
         845
@@ -528,7 +532,7 @@
           "subheading": "Read it in Firestore: the twin rows from step 5",
           "purpose": "HTML 7: use section 5's exact keys, then compare IDs and the multiset of text hashes.\n\nExample: compare_tenant_chunks(cloud) runs after the preceding function in demonstrate().\nFailures propagate; compare the saved/printed evidence with this section.",
           "label": "bash — run in the operator shell (a Python cell, wrapped so it pastes straight into bash)",
-          "expected": "rows: 3 3\nids in common: set()\nsame hashes: True\ntenant_id              acme\ndoc_key                acme_5b62d236e0c1...\ncurrent                True\nlocator                preamble\nchunk_hash             9c1e6f2a...\nembedding_model        text-embedding-005\nembedding_task_type    RETRIEVAL_DOCUMENT\nschema_version         2\nid: acme:5b62d236e0c1...#0 | vector dims: 768",
+          "expected": "rows: 3 3\nids in common: set()\nsame hashes: True\ntenant_id              acme\ndoc_key                acme_5b62d236d87a...\ncurrent                True\nlocator                preamble\nchunk_hash             8695b1e1...\nembedding_model        text-embedding-005\nembedding_task_type    RETRIEVAL_DOCUMENT\nschema_version         2\nid: acme:5b62d236d87a...#0 | vector dims: 768",
           "adaptations": [
             "Retain the authored contract assertions and exact-generation checks."
           ],
@@ -556,7 +560,7 @@
       "implementation": "native_python",
       "offline": true,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [],
       "steps": [
         {
@@ -572,6 +576,48 @@
           "adaptations": [
             "Retain the authored contract assertions and exact-generation checks."
           ],
+          "manual_checkpoint": null
+        }
+      ],
+      "next": "demo_09_verify_it_yourself_the_checklist.py"
+    },
+    {
+      "id": "demo_09_verify_it_yourself_the_checklist",
+      "lesson": "1.1",
+      "file": "demo_09_verify_it_yourself_the_checklist.py",
+      "category": "required",
+      "requires": [
+        "demo_08_why_it_is_built_this_way_the_failures_behind_each_rule"
+      ],
+      "heading": "Verify it yourself: the checklist",
+      "purpose": "Put the lane back before the pin: the rehearsal amendment from section 5 withdrawn in acme and zeta with make retire (its rows retired, its datapoints and managed copies out, the ledger row withdrawn, the object kept), golden row lk-16 asked again, and the checklist's object at the bucket's root removed.",
+      "anchor": "s9",
+      "anchors": [
+        "s9"
+      ],
+      "section_number": 9,
+      "windows": [
+        37
+      ],
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source_lines": [
+        944
+      ],
+      "offline": false,
+      "live_verified": false,
+      "implementation": "mixed_python_and_kit_cli",
+      "steps": [
+        {
+          "heading": "Verify it yourself: the checklist",
+          "subheading": "Put the lane back: the rehearsal amendment withdrawn, the root object removed",
+          "purpose": "Two things from this lesson must not stay. The file from step 5 is a rehearsal, not a real notification: it substitutes \"six years\" for \"five years\" in the gratuity rule from 1 October 2026, and while it is current, a gratuity question in either tenant can be answered from it. The question Module 0's smoke asks is golden row lk-16, and lk-16 and jn-10 both expect five years. So withdraw it in both tenants with the kit's own target, make retire, which lesson 1.7 takes apart: every current row of the source retired with a thirty-day expiry, its datapoints out of the index, its copies out of the tenant's managed stores, the ledger row set to withdrawn and the fingerprint moved. The object stays in the bucket on purpose, and the nightly walk leaves it there. The object from checklist row 2 has no tenant folder, so no tenant owns it; removing it stops nothing already in flight (its message is still refused twelve times and then waits in the dead-letter queue lesson 1.5 reads), but it leaves nothing at the bucket's root.",
+          "label": "bash — run in the operator shell, in $DEMO_ROOT, before the pin back (two withdrawals, two reads, one question, the root object)",
+          "expected": "{\"event\": \"reconcile_withdrawn\", \"gcs_uri\": \"gs://documind-ai-YOUR-ID-uploads/acme/gratuity_amendment_2026.md\", \"fingerprint\": \"...\", \"retired_doc_keys\": [\"acme_5b62d236d87a...\"], \"retired_ids\": [\"acme:5b62d236d87a...#0\", \"acme:5b62d236d87a...#1\", \"acme:5b62d236d87a...#2\"], \"retired_chunks\": 3, \"datapoints_removed\": 3, \"note\": \"a tombstone: the object is kept and nothing automatic re-ingests it; make restore SOURCE= does\"}\n{\"event\": \"reconcile_withdrawn\", \"gcs_uri\": \"gs://documind-ai-YOUR-ID-uploads/zeta/gratuity_amendment_2026.md\", \"fingerprint\": \"...\", \"retired_doc_keys\": [\"zeta_5b62d236d87a...\"], \"retired_ids\": [\"zeta:5b62d236d87a...#0\", \"zeta:5b62d236d87a...#1\", \"zeta:5b62d236d87a...#2\"], \"retired_chunks\": 3, \"datapoints_removed\": 3, \"note\": \"a tombstone: the object is kept and nothing automatic re-ingests it; make restore SOURCE= does\"}\nacme/gratuity_amendment_2026.md withdrawn\nzeta/gratuity_amendment_2026.md withdrawn\nGratuity becomes payable after not less than five years of continuous service [Source 1] ...\ncites the Act: True | cites the amendment: False\nRemoving gs://documind-ai-YOUR-ID-uploads/somefile.md...",
+          "adaptations": [],
+          "id": "source_37",
+          "function": "step_01_put_the_lane_back_the_rehearsal_amendment",
+          "window": 37,
+          "source_line": 944,
           "manual_checkpoint": null
         }
       ],
@@ -596,7 +642,7 @@
       "implementation": "native_python",
       "offline": false,
       "live_verified": false,
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_01/lesson_1_1/GUIDE.md",
       "source_lines": [
         423
       ],
@@ -774,9 +820,16 @@
       "heading": "Why it is built this way: the failures behind each rule",
       "anchor": "s8",
       "line": 920
+    },
+    {
+      "window": 38,
+      "label": "expected (your fingerprints and the answer's wording differ; withdrawn, five years, and the amendment gone from the citations are the point)",
+      "heading": "Verify it yourself: the checklist",
+      "anchor": "s9",
+      "line": 960
     }
   ],
-  "prerequisites": "Module 0 deployment and seeded HR/Code on Wages documents. Section 5 requires the exact amendment uploaded in the ACME UI before Run. Later sections use those saved generations.",
+  "prerequisites": "Module 0 deployment and seeded HR/Code on Wages documents. Section 5 requires the exact amendment uploaded in the ACME UI before Run. Later sections use those saved generations; section 9 withdraws the amendment again in both tenants.",
   "prose_checkpoints": [
     {
       "anchor": "s5",

@@ -194,7 +194,7 @@ SCRIPTS    = commands/lesson-12.5.sh commands/lesson-12.2.sh commands/lesson-12.
         release-candidate record-candidate promote rollback smoke-all usage ingest-one poison dlq down-services \
         reindex retire restore reconcile reconcile-job backfill-current sources purge smoke-reindex \
         batch queued batch-job graph managed-status managed-sync rag-corpus rag-engine-enable tenant-policy tenant-backend \
-        managed-stores managed-stores-down vector-status wait-vectors backfill-vectors desk-check route-probe doc-types limits limits-check limits-drill desk roles desk-queues cases cases-overdue smoke-cases desk-job desk-operators route-index route-calibrate smoke-desk route-eval desk-views deploy-gchat smoke-gchat decide bench exemplars label-sheet judge-agree judge-frozen prompt-version agent-turn agent-eval agent-tests approval-check thread replay ci-vars keys-check triage attack-offline attack-eval context-sources window-check gate promote-gated smoke-deployed incident gotchas gotcha-drill gotcha-detect remediate incident-drill managed-peer-up managed-peer-ask managed-peer-trace managed-peer-smoke managed-peer-sessions managed-peer-down ralph-image ralph ralph-workspace ralph-check ralph-probe review-diff review-eval improve prompt-candidate route-compare arms-combine capstone-check handover agent-drill handoff smoke-handoff check-callers pin-tools evil-mcp mcp-local attack-agents agent-shapes agent-actions withdraw-run smoke-approval case-check case-eval case-tests
+        managed-stores managed-stores-down vector-status wait-vectors backfill-vectors desk-check route-probe doc-types limits limits-check limits-drill desk roles desk-queues cases cases-overdue smoke-cases desk-job desk-operators route-index route-calibrate smoke-desk route-eval desk-views deploy-gchat smoke-gchat decide bench exemplars label-sheet judge-agree judge-frozen prompt-version agent-turn agent-eval agent-tests approval-check thread replay ci-vars keys-check triage attack-offline attack-eval context-sources window-check gate promote-gated smoke-deployed incident gotchas gotcha-drill gotcha-detect remediate incident-drill managed-peer-up managed-peer-ask managed-peer-trace managed-peer-smoke managed-peer-sessions managed-peer-down ralph-image ralph ralph-workspace ralph-check ralph-probe review-diff review-eval improve prompt-candidate route-compare arms-combine capstone-check handover agent-drill handoff smoke-handoff check-callers pin-tools evil-mcp mcp-local attack-agents agent-shapes agent-actions withdraw-run smoke-approval case-check case-eval case-tests case-attacks case-sweep case-examiner casework-local casework-switch
 
 # ---------- the module files (22 September 2026): one .mk per lane; the Makefile keeps the variables and the core ----------
 # mk/ingestion.mk  the roster and the tenant pins, the vector tier's status and repair, the ingest drills (the v5 course's Module 1)
@@ -229,9 +229,9 @@ guard-project:
 	@[ -n "$(PROJECT)" ] || (echo "ERROR: set PROJECT=documind-ai-live-<date>"; exit 1)
 
 # Read-only: is everything `make up` needs in place? Tools, sign-in, project, billing, the state
-# bucket, the APIs, the one local Python package. Creates nothing; says what to run for a MISS.
+# bucket, the APIs, the one local Python package, the lane's model. Creates nothing; says what to run for a MISS.
 preflight: guard-project
-	@PROJECT=$(PROJECT) TFSTATE_BUCKET=$(TFSTATE_BUCKET) REGION=$(REGION) sh smoke/preflight.sh
+	@PROJECT=$(PROJECT) TFSTATE_BUCKET=$(TFSTATE_BUCKET) REGION=$(REGION) LANE_MODEL=$(LANE_MODEL) sh smoke/preflight.sh
 
 # The APIs a fresh project needs, from 12.1's ENABLE_APIS block (commands/lesson-12.1.sh) -
 # the one block of that file that is safe to run as it is. Run once per project, before plan.
@@ -362,10 +362,10 @@ deploy-services: guard-project tf-backend
 	  VECTOR_DEPLOYED_INDEX_ID=$$VECTOR_DEPLOYED_INDEX_ID VECTOR_INDEX_NAME=$$VECTOR_INDEX_NAME \
 	  BQ_CHUNK_TABLE=$$BQ_CHUNK_TABLE CHAT_URL=$$CHAT_URL \
 	  CHAT_SQL_FLAGS="$$CHAT_SQL_FLAGS" CHAT_EXTRA_ENV="$$CHAT_EXTRA_ENV" \
-	  GENERATOR_MODEL=$(GENERATOR_MODEL) RAG_MODEL_BASE=$(RAG_MODEL_BASE) ROUTING=$(ROUTING) MODEL_BACKEND=$(MODEL_BACKEND) ARMOR=$(ARMOR) SEMANTIC_CACHE=$(SEMANTIC_CACHE) \
+	  LANE_MODEL=$(LANE_MODEL) GENERATOR_MODEL=$(GENERATOR_MODEL) RAG_MODEL_BASE=$(RAG_MODEL_BASE) ROUTING=$(ROUTING) MODEL_BACKEND=$(MODEL_BACKEND) ARMOR=$(ARMOR) SEMANTIC_CACHE=$(SEMANTIC_CACHE) \
   RETRIEVAL_CURRENT_ONLY=$(RETRIEVAL_CURRENT_ONLY) RETRIEVAL_GRAPH=$(RETRIEVAL_GRAPH) \
 	  GRAPH_BACKEND=$(GRAPH_BACKEND) SPANNER_INSTANCE=$(SPANNER_INSTANCE) SPANNER_DATABASE=$(SPANNER_DATABASE) \
-	  BATCH_JOB_NAME=$(if $(filter true,$(BATCH_JOB)),documind-ingest-batch,) \
+	  BATCH_JOB_NAME=$(if $(filter true,$(BATCH_JOB)),documind-ingest-batch,) MAX_INLINE_PAGES=$(MAX_INLINE_PAGES) \
 	  MANAGED_MIRROR=$(MANAGED_MIRROR) RAG_LOCATION=$(RAG_LOCATION) \
 	  RETENTION_DAYS=$$RETENTION_DAYS EMBEDDING_MODEL=$$EMBEDDING_MODEL EMBEDDING_VERSION=$$EMBEDDING_VERSION \
 	  BUDGET_USD=$(BUDGET_USD) SPEND_PCT=$(SPEND_PCT) \
@@ -377,18 +377,18 @@ deploy-services: guard-project tf-backend
 	    && echo ">> documind-api: 100% of traffic to $$REV, the revision this deploy created (a candidate tag had pinned it - F44)"; fi
 	$(MAKE) operators
 
-# The people who operate this deployment mint identity tokens AS the UI's service account
-# (make smoke, make eval-live, 12.2's SMOKE block) and as the outsider fixture (the eval's
-# refusal rows, every smoke's last check). Project Owner does not carry that permission; this
-# grant does. The first live run stopped on exactly this: "Failed to impersonate documind-ui-sa".
+# The people who operate this deployment mint identity tokens AS the UI's service account (make smoke, make eval-live,
+# 12.2's SMOKE block) and as the outsider fixture (the eval's refusal rows, every smoke's last check). Project Owner
+# does not carry that permission; this grant does. The first live run stopped on exactly this: "Failed to impersonate
+# documind-ui-sa". A grant gcloud refuses is named at the end and fails the target, and with it deploy-services and up.
 operators: guard-project
-	@for who in $$(echo "$(ADMIN_EMAILS)" | tr ',' ' '); do \
+	@failed=; for who in $$(echo "$(ADMIN_EMAILS)" | tr ',' ' '); do [ "$$who" != admin@documind.example.com ] || \
+	  { echo ">> $$who is ADMIN_EMAILS' placeholder, so nobody was granted: make operators ADMIN_EMAILS=you@example.com"; continue; }; \
 	  for sa in documind-ui-sa documind-outsider-sa; do \
-	    gcloud iam service-accounts add-iam-policy-binding $$sa@$(PROJECT).iam.gserviceaccount.com \
-	      --project=$(PROJECT) --member="user:$$who" --role=roles/iam.serviceAccountTokenCreator \
-	      --condition=None --quiet >/dev/null && echo ">> $$who may mint tokens as $$sa"; \
-	  done; \
-	done
+	    if gcloud iam service-accounts add-iam-policy-binding $$sa@$(PROJECT).iam.gserviceaccount.com --project=$(PROJECT) \
+	      --member="user:$$who" --role=roles/iam.serviceAccountTokenCreator --condition=None --quiet >/dev/null; \
+	    then echo ">> $$who may mint tokens as $$sa"; else failed="$${failed:+$$failed, }$$who as $$sa"; fi; done; done; \
+	[ -z "$$failed" ] || { echo "ERROR: not granted, so these cannot mint tokens: $$failed (gcloud's error for each is above). Run make operators again" >&2; exit 1; }
 
 # Firestore refuses find_nearest with FAILED_PRECONDITION until the composite vector indexes
 # are READY - minutes at this corpus size, and a smoke test that runs before that reads as
