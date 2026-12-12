@@ -3,7 +3,7 @@
 The three GETs the smoke and the restore both use, and what each one can and cannot prove. Call them yourself, with the setup block's token, then call /health once more with no token at all:
 
 Run order inside this file:
-1. REST: /health, /ready and /version by hand (source window 33)
+1. REST: /health, /ready and /version by hand (source window 35)
 
 Prerequisites: demo_06_break_it_once_a_tenant_nobody_lists.
 Use the existing rag-shell-venv interpreter; Run or Debug this file.
@@ -41,7 +41,17 @@ def step_01_rest_health_ready_and_version_by_hand(session):
     Failures propagate to the session; inspect its failed attempt before continuing.
 
     Example: Run this file after its README prerequisites, or set a breakpoint in this function.
-    Observe: [awaiting the author's run: data/rest_reads.txt]
+    Observe: GET /health
+    WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+    {"status":"ok"}
+    HTTP 200
+    GET /ready
+    WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+    {"status":"ready"}
+    HTTP 200
+    GET /version
+    WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+    {"model_backend":"vertex","generator_model":"gemini-3.1-flash-lite","prompt":"documind-rag@v3","retrieval_mode":"dense","retrieval_backen
     """
     # Preserve the kit CLI's arguments, conditions and observation order.
     session.shell(COMMANDS_01)
@@ -53,7 +63,7 @@ def demonstrate(session):
     A failed step stops this sequence; inspect its evidence before an explicit retry.
     """
     run_steps(session, [
-        ('source_33', step_01_rest_health_ready_and_version_by_hand),
+        ('source_35', step_01_rest_health_ready_and_version_by_hand),
     ], retry_failed=RETRY_FAILED_STEP, cleanup=False, finalize=False)
 
 

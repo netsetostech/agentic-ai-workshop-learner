@@ -9,17 +9,18 @@ The sequence comes from each main HTML; the 0 lessons whose main HTML is not wri
 - [B.5: Generate with GPT-style models: decoding and run-to-run variance](module_B/lesson_B_5/README.md) — 5 files; main_html
 - [0.1: Set up the Google Cloud billing account, budget and project](module_00/lesson_0_1/README.md) — 7 files; main_html
 - [0.2: Reproduce the local environment, read the master diagram and prove a first success](module_00/lesson_0_2/README.md) — 6 files; main_html
-- [0.3: Understand the project, identities and resource map, and deploy the lane](module_00/lesson_0_3/README.md) — 6 files; main_html
+- [0.3: Understand the project, identities and resource map, and deploy the lane](module_00/lesson_0_3/README.md) — 7 files; main_html
 - [0.4: Prove the lane, break it once, and switch it off](module_00/lesson_0_4/README.md) — 14 files; main_html
 - [0.5: Set up the cloud lane end to end: clone in Cloud Shell, create the infrastructure with Terraform, deploy every service and the UI](module_00/lesson_0_5/README.md) — 12 files; main_html
-- [1.1: Understand source, tenant, page and chunk contracts](module_01/lesson_1_1/README.md) — 8 files; main_html
+- [0.6: Switch on the Desk and the Case Room: case queues, roles, three people and the casework worker](module_00/lesson_0_6/README.md) — 9 files; main_html
+- [1.1: Understand source, tenant, page and chunk contracts](module_01/lesson_1_1/README.md) — 9 files; main_html
 - [1.2: Parse documents and compare chunk boundaries](module_01/lesson_1_2/README.md) — 8 files; main_html
 - [1.3: Create and validate compatible embeddings](module_01/lesson_1_3/README.md) — 9 files; main_html
 - [1.4: Write, inspect and verify indexed records](module_01/lesson_1_4/README.md) — 9 files; main_html
-- [1.5: Follow upload events, retries, dead-letter handling and the batch lane](module_01/lesson_1_5/README.md) — 10 files; main_html
-- [1.6: Reindex a changed section and measure embedding reuse](module_01/lesson_1_6/README.md) — 8 files; main_html
-- [1.7: Publish versions, retire documents and reject stale events](module_01/lesson_1_7/README.md) — 9 files; main_html
-- [1.8: Restore documents and reconcile index differences](module_01/lesson_1_8/README.md) — 14 files; main_html
+- [1.5: Follow upload events, retries, dead-letter handling and the batch lane](module_01/lesson_1_5/README.md) — 11 files; main_html
+- [1.6: Reindex a changed section and measure embedding reuse](module_01/lesson_1_6/README.md) — 10 files; main_html
+- [1.7: Publish versions, retire documents and reject stale events](module_01/lesson_1_7/README.md) — 11 files; main_html
+- [1.8: Restore documents and reconcile index differences](module_01/lesson_1_8/README.md) — 16 files; main_html
 - [2.1: Apply query embeddings and authorized filters](module_02/lesson_2_1/README.md) — 9 files; main_html
 - [2.2: Compare dense and hybrid retrieval](module_02/lesson_2_2/README.md) — 9 files; main_html
 - [2.3: Rerank and inspect retrieved candidates](module_02/lesson_2_3/README.md) — 9 files; main_html
@@ -86,6 +87,7 @@ The sequence comes from each main HTML; the 0 lessons whose main HTML is not wri
 - [10.9: Run the peer on Google's managed agent platform](module_10/lesson_10_9/README.md) — 9 files; main_html
 - [10.10: Coding agents: a Ralph loop, an AI code reviewer and paper-to-code](module_10/lesson_10_10/README.md) — 12 files; main_html
 - [10.11: System design: incident auto-remediation](module_10/lesson_10_11/README.md) — 11 files; main_html
+- [10.12: Assemble the Case Room](module_10/lesson_10_12/README.md) — 14 files; main_html
 - [11.1: Build and deploy using keyless identity](module_11/lesson_11_1/README.md) — 9 files; main_html
 - [11.2: Evaluate and gate the exact candidate revision](module_11/lesson_11_2/README.md) — 8 files; main_html
 - [11.3: Promote, roll back and repair a controlled failure](module_11/lesson_11_3/README.md) — 8 files; main_html

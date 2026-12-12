@@ -4,7 +4,7 @@ Read this beside the section-numbered demo files. The prose below follows the ma
 its terminal setup is replaced by the documented Python setup. Read-only code
 and sample output are not executable steps. Sample values are not live results.
 
-Source: the lesson's main page, `Netsetos_GCP_Capstone_0.5_Setup_Cloud_WIX.html`, reviewed at blob `d125af97fa93a38ec6b6abb8e4706f9be0d783fa`. Learners read that page on the course site; this guide keeps its prose.
+Source: the lesson's main page, `Netsetos_GCP_Capstone_0.5_Setup_Cloud_WIX.html`, reviewed at blob `97a168567d07cfa9021b6dce894a795486f0955e`. Learners read that page on the course site; this guide keeps its prose.
 
 One runbook, in order, from an empty browser tab to a working DocuMind in your own Google Cloud project. Phase 1 prepares Cloud Shell: the project, the tools, Python 3.12 and the kit from `main`. Phase 2 creates the infrastructure with one reviewed Terraform plan. Phase 3 pins the commit you build from, builds 7 images, deploys every service and the UI behind Google sign-in, and puts you and the services on the tenant rosters so the UI answers.
 
@@ -108,7 +108,7 @@ Change `PROJECT` to your project ID. The block stops at the first failed check.
 
 Ends with `PASS: project () is active, billed, operator `.
 
-Write the helper that saves your settings for new terminals, then save. It now also keeps `GIT_SHA`, the source snapshot your images are built from (pinned in Phase 3).
+Write the helper that saves your settings for new terminals, then save. It now also keeps `GIT_SHA`, the source snapshot your images are built from (pinned in Phase 3), and `LANE_MODEL`, the model your lane's services call (checked in Phase 3).
 
 Prints `PASS: settings saved to ~/rag-env.sh`.
 
@@ -204,7 +204,7 @@ Every Terraform input, exported and saved.
 
 Every input the kit's `make plan` would pass, and the CI trust, saved into the same inputs file. Inputs not listed keep their `variables.tf` defaults: the Google Chat door, the Desk job and GKE Autopilot stay off.
 
-The CI trust (`terraform/wif.tf`) lets GitHub Actions workflows from one repository, on one branch, become `sa-documind-cicd` in your project with no key file. That account can deploy code that runs as your services, so the repository must be one you own. It is never the repository you cloned: `netsetos/agents_workshop_learner` is the course author's, and trusting it would let the author's workflows deploy into your lane. On GitHub, open that repository and choose Fork; your fork is `YOUR-GITHUB-USER/agents_workshop_learner`. Lesson 11.1 builds and deploys through this trust. Name your fork in `GH_REPO`; the block looks up its numeric id, the value the trust is really keyed on, and stops on the author's repository or an empty answer.
+The CI trust (`terraform/wif.tf`) lets GitHub Actions workflows from one repository, on one branch, become `sa-documind-cicd` in your project with no key file. That account can deploy code that runs as your services, so the repository must be one you own. It is never the repository you cloned: `netsetostech/agentic-ai-workshop-learner` is the course author's, and trusting it would let the author's workflows deploy into your lane. On GitHub, open that repository and choose Fork; your fork is `YOUR-GITHUB-USER/agentic-ai-workshop-learner`. Lesson 11.1 builds and deploys through this trust. Name your fork in `GH_REPO`; the block looks up its numeric id, the value the trust is really keyed on, and stops on the author's repository or an empty answer.
 
 Prints `PASS: CI trust saved`, the inputs, including `GitHub repository:` your fork and its numeric id, and your alert email, then `PASS: settings saved`.
 
@@ -273,6 +273,14 @@ Run only after the full reviewed Terraform plan has been applied. A missing or e
 F1 prints PASS and the guard prints every value with no error.
 
 `RETRIEVAL_CURRENT_ONLY=on` deliberately differs from the upstream Makefile default; an older corpus needs a backfill review first. Keep graph retrieval off for the first vector proof.
+
+#### The model this project can call
+
+Every service that calls Gemini calls one model, `LANE_MODEL`: `gemini-3.6-flash` unless you name another. Google does not open every model to every project. On 9 and 11 December 2026 the author's two new projects answered `gemini-3.6-flash` with a 404, while `gemini-3.1-flash-lite` answered on both. A lane deployed on a model its project cannot call builds without an error and then fails every question. The kit's preflight asks the model once, for a few tokens, and its last check is the one that matters here:
+
+`ok model gemini-3.6-flash answers on this project`, then `preflight clean`. If the line reads `MISS model gemini-3.6-flash is not open to this project (404)`, run the next block; otherwise skip it.
+
+F1 ran again, so `GENERATOR_MODEL` and `RAG_MODEL_BASE` carry the name, and every deploy below passes `LANE_MODEL` to its service. `~/rag-env.sh` keeps it for new terminals. The kit prices `gemini-3.1-flash-lite` at USD 0.25 in and 1.50 out per million tokens, against 1.50 and 7.50 for `gemini-3.6-flash` (`shared/prices.py`). The rupee figures on later pages are computed for `gemini-3.6-flash`, so they read high against a lane on `gemini-3.1-flash-lite`.
 
 ### F2. Prepare cookie-secret and the checkpoint DSN
 
@@ -378,6 +386,10 @@ To let a colleague in, they need both the door and the list: IAP access on the U
 
 The make target does the same write, if you prefer it: `make roster PROJECT="$PROJECT" TENANT=acme MEMBERS="$OPERATOR_EMAIL"`. A colleague who should also see the admin pages needs their email added to `ADMIN_EMAILS` and F5 and F7 run again.
 
+One grant remains that `make up` makes last and this runbook has not: your account may mint tokens as the UI's account and as the outsider fixture. `make smoke`, `make eval-live` and every `tok` in lesson 0.4 and Module 1 call the lane that way, and Project Owner does not carry the permission. The kit's target grants it to each address in `ADMIN_EMAILS`:
+
+It prints one line per account and address, `>> you@example.com may mint tokens as documind-ui-sa` and the same for `documind-outsider-sa`.
+
 ### Finish what make up finishes: the index wait, the managed stores and the BigQuery views
 
 Four make targets, so this lane is the one `make up` would have built.
@@ -387,6 +399,12 @@ The kit's own `make up` does not stop at the deploy. Its recipe names what follo
 Four remain, and they are the kit's targets, run as they are. `wait-index` blocks until Firestore's composite indexes leave CREATING. `managed-stores` switches RAG Engine on once for the project, makes a corpus for each tenant whose text may travel (acme and zeta) and pins acme to `rag_engine` and zeta to `vertex_search`, so one deployment answers from all three stores; the data stores themselves were declared by Terraform (`managed_search=true`). `bq-views-when-ready` creates the usage views the admin console reads, once the table they read exists: the log sink's table appears only after the API has answered a first request, so on a new lane it prints that the views are deferred and you create them after the first answer (step 13). `vector-status` prints the index's own vector count, 0 until the first document is ingested. These targets read the state Phase 2 wrote, because the bucket and prefix are the kit's.
 
 `>> indexes READY`, then `>> managed stores ready: corpora for acme zeta; acme reads rag_engine, zeta vertex_search, globex the kit's rows`, then `>> bq-views deferred: the log sink's table appears after the API's first answer` on a new lane (or the view statements' results, once it has answered), and the index's vector count, 0.
+
+Then the documents. Nothing above uploads any, so every store is still empty. First switch on the batch lane: the corpus's 86-, 116- and 236-page Acts would otherwise time out inside the worker's 600-second push window and be parsed again on every redelivery. `make batch-job` plans and applies the job and records the switch in `terraform/lane-switches.mk`, so every later plan keeps it. Deploying the services again through the kit gives the worker the job's name and a 60-page inline ceiling; `make deploy-services` deploys every service, not one, so allow about ten minutes. Then upload the corpus:
+
+The upload returns in seconds and the work happens behind it. A short document is parsed, embedded and written inside its own request, within about ten minutes of the upload. A PDF over the ceiling is not parsed there: the worker queues it and starts the batch job itself, one execution for each document it queues, so there is nothing for you to start. On the author's lane on 11 December 2026 the 86- and 116-page Acts took 12 to 19 minutes each, and the 236-page Act about half an hour. When no execution is still running, read the ledger:
+
+`make sources` lists all 21 of acme's files as `indexed`, each with a chunk count, and `make dlq` lists nothing unless a delivery failed. An execution with a number under `FAILED` met an error after it parsed its document, and the batch lane does not take a failed document again by itself; a file `make dlq` lists was refused by the worker on every delivery. For both, put the cause right and run `make ingest-corpus` again: the worker skips what it has already indexed and gives the rest a new delivery. A dead letter stays in `make dlq`'s list after its file has been put right; what counts then is the file's row in `make sources`. Lesson 1.5 explains both lanes.
 
 RAG Engine corpora are not Terraform's to destroy: `make down` runs `managed-stores-down` before its destroy, and so must you if you take the lane apart by hand.
 
@@ -406,11 +424,13 @@ The end-to-end check a person makes.
 
 Print the UI's address and open it in a browser signed in as your operator account:
 
-Google asks you to sign in; that is IAP. The page then shows your tenant (acme first). Upload a document on the Documents tab, wait for it to be indexed, and ask a question about it in Chat: the answer comes back with citations. Open the same address in a private window signed in as an account that is not on `ADMIN_EMAILS`: Google refuses it before the UI loads.
+Google asks you to sign in; that is IAP. The page then shows your tenant (acme first). Ask Chat a question the corpus answers, such as What is the notice period for an E3 employee?, or upload a document of your own on the Documents tab, wait for it to be indexed, and ask about it: the answer comes back with citations. Open the same address in a private window signed in as an account that is not on `ADMIN_EMAILS`: Google refuses it before the UI loads.
 
 A 403 after you signed in means the roster, not IAP: rerun the tenants step and read the rosters back. A first-time IAP setup on a project without an organization may also ask for the OAuth consent screen in the console (Cloud Run, the service, Security, Identity-Aware Proxy); complete it there and retry the failed command. Never switch authentication off to make the page load.
 
 That first answer is what the usage views were waiting for: the log sink has now exported the API's first rows, so BigQuery has the table the views read. Create them, from the kit root:
+
+The admin dashboard is its own service behind IAP, admitting the same addresses in `ADMIN_EMAILS`; the UI's Admin page links to it. Print its address and open it in the same browser:
 
 The admin console's Usage tab reads them. If `bq` still says Not found: Table, the sink has not exported yet: wait a minute and run it again. A Ready service is an infrastructure checkpoint, not proof the usage query has data yet.
 

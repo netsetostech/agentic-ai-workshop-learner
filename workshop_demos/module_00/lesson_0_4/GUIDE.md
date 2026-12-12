@@ -4,7 +4,7 @@ Read this beside the section-numbered demo files. The prose below follows the ma
 its terminal setup is replaced by the documented Python setup. Read-only code
 and sample output are not executable steps. Sample values are not live results.
 
-Source: the lesson's main page, `Netsetos_GCP_Capstone_0.4_Prove_Switch_Off_WIX.html`, reviewed at blob `0925e73b92f0f407229bac5fab5f2a4694f0f5d0`. Learners read that page on the course site; this guide keeps its prose.
+Source: the lesson's main page, `Netsetos_GCP_Capstone_0.4_Prove_Switch_Off_WIX.html`, reviewed at blob `fe9b4393a0d3f895f2542d8a841e87aea8487cb2`. Learners read that page on the course site; this guide keeps its prose.
 
 Your lane has been up since lesson 0.3. This lesson proves it works from the outside, the way a caller meets it: the kit's preflight, its smoke test, and the three URLs the API answers without a question. Then you break the smoke once, on purpose, and follow the failure to the line of code that printed it and the line that refused. You save the session so the next one starts with one command, switch the lane off, and prove it is off from the instance count Google keeps.
 
@@ -76,7 +76,7 @@ Three of these words come in pairs that are easy to confuse, and the lesson keep
 
 You need three things open: the DocuMind UI at `https://documind-ui-NUMBER.REGION.run.app` signed in as a roster member, the operator shell you set up in Module 0 (the `rag-shell-venv` environment, the kit at `$DEMO_ROOT` as a clone of the public learner repository, and the restart helper), and a Python cell in that same shell or in Colab with `google-cloud-firestore` installed and Application Default Credentials. Every command on this page is one you run; every output shown is what the lane prints. Where a value belongs to your lane (a project number, a hash), it is written as `NUMBER` or shortened with `...`.
 
-Set up the shell once per session. The block below works on any machine with `git` and `gcloud` signed in. The first time, it clones the kit from the public learner repository, `netsetos/agents_workshop_learner`, into `~/deploy_module_rag`; every session after, it pulls the latest kit. Then it reads your project from the gcloud configuration (so there is nothing to type), moves into the kit, builds the API URL from the project number, and defines two small functions that mint identity tokens. The last line proves the API answers.
+Set up the shell once per session. The block below works on any machine with `git` and `gcloud` signed in. The first time, it clones the kit from the public learner repository, `netsetostech/agentic-ai-workshop-learner`, into `~/deploy_module_rag`; every session after, it pulls the latest kit. Then it reads your project from the gcloud configuration (so there is nothing to type), moves into the kit, builds the API URL from the project number, and defines two small functions that mint identity tokens. The last line proves the API answers.
 
 `PROJECT=` empty means gcloud has no default project on this machine: run `gcloud config set project YOUR-PROJECT-ID` with your real id, then the block again. `ME=` empty means gcloud is not signed in: `gcloud auth login` first. A `ModuleNotFoundError: No module named 'google'` from any `make` target or Python cell, or an `externally-managed-environment` error from the pip line, means this shell is not inside the venv: the prompt should start with `(rag-shell-venv)`, so run the `source` line of the block again. If that line says the file is missing, the environment was never made on this machine: Module 0's install is `python -m pip install -r shared/requirements.txt -r services/ingest/requirements.txt -r services/rag-api/requirements.txt -r services/mcp/requirements.txt`, run inside `rag-shell-venv`; the setup block installs the one package this lesson needs. `adc NOT ok` means Python's own sign-in, Application Default Credentials, cannot read Firestore. The Python cells and every `make` target that reads Firestore use it, and gcloud's sign-in does not cover it. `Reauthentication is needed` in the message means the credentials file is there but your organisation's session rules have expired it; a `make` target reports the same as `RetryError: Timeout of 60.0s exceeded` after a minute of retries. `insufficient authentication scopes` or `credentials were not found` means there is no file, and Python fell back to the machine's own service-account token, which covers the bucket but not Firestore. Either way, run `gcloud auth application-default login --no-launch-browser`, open the link it prints, sign in as the account you use on this lane, paste the code back, and run the block again. A fresh workstation instance (the hostname changes) needs this again, as it needs the venv again. If `gcloud` itself asks you to reauthenticate, run `gcloud auth login`: the two sign-ins are separate, and each can expire on its own. `git clone` failing means this machine cannot reach GitHub. `git pull` refusing with Your local changes would be overwritten means a kit file was edited on this machine: `git -C "$DEMO_ROOT" status` names it, and `git -C "$DEMO_ROOT" stash` sets the edit aside. On a machine where Module 0 copied the kit file by file, the first run keeps that copy as `~/deploy_module_rag-before-git.tgz` and turns the folder into a clone; untracked files, `.terraform` and saved `.tfvars` stay where they are. If your kit lives somewhere else, set `DEMO_ROOT` before the block. A `403` from `print-identity-token` means your account lacks the Service Account Token Creator role on the two accounts; Module 0 granted it to the operator. If your machine has the restart helper from Module 0 (`commands/session-restart.sh` in the kit), `source` it and run `rag_resume` in place of the `export PROJECT` and `export ME` lines: it restores the same values from your saved session and also sets `API_URL`, which you then copy into `API`.
 
@@ -120,11 +120,11 @@ The shell is a different caller. The setup block's `tok` function mints a token 
 
 ### make preflight: what the lane stands on
 
-11 checks, read-only, each one naming its own fix.
+12 checks that create nothing, each one naming its own fix.
 
 `make preflight` is one line of the Makefile: it hands four variables to a shell script and runs it.
 
-The script is short enough to read whole. It checks the tools (`gcloud`, `terraform`, `make`, `python`), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, and that the one Python package `make roster` needs is importable. Every check is a read, and every `MISS` line carries the command that fixes it.
+The script is short enough to read whole. It checks the tools (`gcloud`, `terraform`, `make`, `python`), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, that the one Python package `make roster` needs is importable, and that the lane's model answers on your project. That last check is one call of a few tokens; every other check is a read. Every `MISS` line carries the command that fixes it.
 
 Run it with your state bucket. The Makefile and the script both default to the bucket named after the project, `-tfstate`, the one lesson 0.3 created, and the cell exports that name unless you have already exported another: step 8 reads the state through it.
 
@@ -153,6 +153,14 @@ The last required check asks the same question with no token at all. A service t
 Run it with the three variables, the tenant included. `API`, `PROJECT` and `TENANT` come from the setup block; `TENANT` is acme.
 
 Read it top to bottom. Each `[PASS]` line is one check, with the evidence beside it: the bodies of `/health` and `/ready`, the start of the cited answer, how many chunks the index supplied, and the status the anonymous call received. A `[ -- ]` line is a check that did not apply and says why: the semantic cache is off on the lane, so there is nothing to assert. The `[info]` lines are BigQuery counts the script prints and never asserts. The summary counts passes and failures, and the script exits 0 only with no failure, so `make` reports nothing after it.
+
+One failure belongs to a new lane. `[FAIL] query` with `status=500`, on a lane that has never answered, is nearly always the model: the lane was built on one its project cannot call. Step 4's last line names it, and lesson 0.3's step 3 has the way out: name the model once, then `make plan` and `make up` again.
+
+#### Now the admin dashboard's usage views
+
+The smoke's questions were the lane's first usage rows. The admin dashboard's Usage tab reads BigQuery views over those rows, and `make up` skips building them while the rows do not exist yet, so build them now:
+
+Open the address in the browser you signed in with: the Usage tab now counts the smoke's questions for acme, with their tokens, the slowest answers and the share that found no answer. The Tenants, Audit Log, DLP and Ingestion tabs needed no views and worked from step 9 of lesson 0.3.
 
 ### Break it once: a tenant nobody lists
 

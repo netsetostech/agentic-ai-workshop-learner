@@ -287,8 +287,8 @@ class TheWiring(unittest.TestCase):
         self.assertIn("MANAGED_PEER_REGION ?= $(REGION)", managed)
         self.assertIn("MANAGED_PEER_GRANT_ROLE ?= roles/iam.serviceAccountTokenCreator", managed)
         self.assertRegex(managed, r"(?m)^AIPLATFORM_PIN \?=$")
-        self.assertIn("MANAGED_PEER = $(if $(DRY_RUN),$(PY) commands/managed_peer.py,PY=$(PY) "
-                      "AIPLATFORM_PIN=$(AIPLATFORM_PIN) bash commands/managed-peer.sh)", managed)
+        self.assertIn("MANAGED_PEER = $(if $(DRY_RUN),LANE_MODEL=$(LANE_MODEL) $(PY) commands/managed_peer.py,PY=$(PY) "
+                      "LANE_MODEL=$(LANE_MODEL) AIPLATFORM_PIN=$(AIPLATFORM_PIN) bash commands/managed-peer.sh)", managed)
         flags = re.search(r"(?ms)^MANAGED_PEER_FLAGS = (.*?)\n\n", managed).group(1)
         for needle in ("--project $(or $(PROJECT),documind-ai-YOUR-ID)", "--region $(MANAGED_PEER_REGION)",
                        "--services-region $(REGION)", "--grant-role $(MANAGED_PEER_GRANT_ROLE)", "$(if $(DRY_RUN),--dry-run,)",
@@ -412,6 +412,15 @@ class WhatUpStages(unittest.TestCase):
         self.assertIn('send(member, f"For tenant zeta: {QUESTION}")', smoke)
         self.assertEqual(mp.question_for("zeta", mp.QUESTION), f"For tenant zeta: {mp.QUESTION}")
         self.assertIn("(" + ", ".join(f'"{w}"' for w in mp.REFUSAL_WORDS) + ")", smoke)   # check 4's own words
+
+    def test_a_roster_refusal_in_the_models_own_words(self):
+        """10 December 2026: a lane's peer on gemini-3.1-flash-lite called retrieve for zeta, the server answered
+        `... is not on tenant 'zeta''s roster`, and the model relayed it in its own words. make smoke-agent's check 4,
+        which reads the reply alone, failed on "not authorized" until the words held it."""
+        said = "I am sorry, but I am not authorized to access documents for tenant 'zeta'."
+        self.assertTrue(mp.refused_by_roster({"answer": said, "tool_results": []}))
+        self.assertTrue(mp.refused_by_roster({"answer": "My account is not authorised for zeta.", "tool_results": []}))
+        self.assertFalse(mp.refused_by_roster({"answer": ANSWER, "tool_results": []}))
 
     def test_the_wrapper(self):
         src = read("commands", "managed_peer_agent.py")

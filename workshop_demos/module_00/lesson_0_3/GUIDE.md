@@ -4,7 +4,7 @@ Read this beside the section-numbered demo files. The prose below follows the ma
 its terminal setup is replaced by the documented Python setup. Read-only code
 and sample output are not executable steps. Sample values are not live results.
 
-Source: the lesson's main page, `Netsetos_GCP_Capstone_0.3_Deploy_Lane_WIX.html`, reviewed at blob `17f0725e414e34f01369f2c5e5156d893ad7cfdd`. Learners read that page on the course site; this guide keeps its prose.
+Source: the lesson's main page, `Netsetos_GCP_Capstone_0.3_Deploy_Lane_WIX.html`, reviewed at blob `27c447c84ef7e048d2fa80d4cf7a5e9c30b2748b`. Learners read that page on the course site; this guide keeps its prose.
 
 Lesson 0.2 left you with an operator shell and a lane that runs on your laptop for nothing. This lesson builds the real one in your Google Cloud project, and reads it before it exists: the accounts the kit creates and what each of them may touch, the stores it declares, the switches that would add more, and the items that bill by the hour whether anyone uses them or not. Then you run one `make plan`, read it, let the kit's guard check it, and run one `make up` from a blank project: images built, every service deployed as its own account, the UI behind Google's sign-in, and your address on the roster.
 
@@ -108,7 +108,7 @@ documind-ui-sa | DocuMind UI (Streamlit on Cloud Run) | terraform/sa.tf | touche
 
 A lit store is one the account's roles or grants reach. A role held at project scope reaches every resource of its kind, including any added later: that is why the ingest worker lights all six buckets while the UI's account lights three, each granted by name. Try `documind-agent-sa` (Vertex AI and nothing else), `documind-outsider-sa` (no role at all) and `sa-documind-cicd` (no data, but it may act as eight accounts).
 
-It is what the kit's files grant, not a live read of your project's IAM. Google's own service agents (Pub/Sub's, IAP's, Dataplex's), roles your organization grants from above, and anything you add by hand are not in it. Two accounts appear that a default lane does not have: the Google Chat bridge's pair, declared only when `GCHAT_DOOR=true`. Step 8 checks the part that matters most on the live lane: the account each running service really uses.
+It is what the kit's files grant, not a live read of your project's IAM. Google's own service agents (Pub/Sub's, IAP's, Dataplex's), roles your organization grants from above, and anything you add by hand are not in it. Four accounts appear that a default lane does not have: the Google Chat bridge's pair, declared only when `GCHAT_DOOR=true`, and the casework worker's pair, declared only when `CASEWORK=true`. Step 8 checks the part that matters most on the live lane: the account each running service really uses.
 
 ### The words: state, plan, account, actAs, invoker, IAP, roster
 
@@ -152,7 +152,7 @@ The last command ends on Terraform's line Terraform has been successfully initia
 
 The kit includes a keyless pipeline: `terraform/wif.tf` declares a workload identity pool that lets GitHub Actions workflows from one repository, on one branch, become `sa-documind-cicd`, the pipeline's account, with no key file anywhere. That account may act as 8 accounts (step 4), which makes this one of the most powerful settings in your project: whoever controls that repository's workflows can deploy code that runs as your services. Lesson 11.1 builds and deploys through this trust. A new project has to name it now, and the kit refuses to guess.
 
-Name a repository you own, for instance your fork of `netsetos/agents_workshop_learner`. Its numeric id is what the trust is really keyed on, because a repository's name can be released and claimed by someone else and its id cannot. `prepare` then reads your project and its billing account, checks that the project has no GitHub provider the state does not know about, and saves the three values with your project, region and billing account in `terraform/runbook-project.auto.tfvars.json`, a local file Git ignores. Every later plan reads them from there.
+Name a repository you own, for instance your fork of `netsetostech/agentic-ai-workshop-learner`. Its numeric id is what the trust is really keyed on, because a repository's name can be released and claimed by someone else and its id cannot. `prepare` then reads your project and its billing account, checks that the project has no GitHub provider the state does not know about, and saves the three values with your project, region and billing account in `terraform/runbook-project.auto.tfvars.json`, a local file Git ignores. Every later plan reads them from there.
 
 The kit's `README.md` and `INFRASTRUCTURE.md` show a repository name, a numeric id and a branch in their examples. They are the kit author's. Pasted into your project, they would let that repository's workflows deploy into your lane as `sa-documind-cicd`. Use your own, and if `prepare` stops with Set the CI repository as OWNER/REPO or the CI repository's immutable numeric GitHub ID, one of the two variables above came back empty: `echo` them before running it again. Once applied, the trust is protected: a later plan that would change it is refused (step 6), so changing your mind later is a deliberate migration, not an accident.
 
@@ -166,13 +166,23 @@ The settings file shape and the redirect URI are Google's, from the IAP guide Co
 
 #### 5. Ask the kit whether the project is ready
 
-`make preflight` reads, and creates nothing: the four tools on `PATH` and Terraform's version, your sign-in, the project and its billing, the state bucket, 22 of the APIs, and the one Python package `make roster` needs. A line that starts with `MISS` carries the command that fixes it.
+`make preflight` creates nothing. It reads the four tools on `PATH` and Terraform's version, your sign-in, the project and its billing, the state bucket, 22 of the APIs and the one Python package `make roster` needs, and it calls the lane's model once, for a few tokens. A line that starts with `MISS` carries the command that fixes it.
+
+#### If the last line is a MISS: the model your project can call
+
+Every service on the lane that calls Gemini calls one model, `gemini-3.6-flash` unless the lane names another. Google does not open every model to every project. On 9 and 11 December 2026 the author's two new projects answered `gemini-3.6-flash` with a 404, while `gemini-3.1-flash-lite` answered on both. A lane built on a model its project cannot call deploys without an error and then fails every question, so preflight's last check asks the model before anything is built. On such a project it prints:
+
+Name the model that line gives, once, in this shell, and ask again. Every line should now read `ok`:
+
+`LANE_MODEL` is one setting. The API, chat, the Desk's agents, the ingest worker's captions, the A2A peer and the Case Room all follow it:
+
+`make plan` in step 6 reads the name from this shell and the plan carries it. The apply in step 7 writes it into `terraform/lane-switches.mk`, so every later plan and deploy keeps it, in any shell, and you do not export it again. One consequence for the rest of the course: the kit prices `gemini-3.1-flash-lite` at USD 0.25 in and 1.50 out per million tokens, against 1.50 and 7.50 for `gemini-3.6-flash` (`shared/prices.py`). The rupee figures on later pages are computed for `gemini-3.6-flash`, so they read high against a lane on `gemini-3.1-flash-lite`.
 
 ### Identities: 19 accounts, seven of them running a service
 
 Who each account is, who may become it, and who may call what.
 
-The kit declares 19 service accounts on a default lane (21 with the Google Chat door on). Most live in `terraform/sa.tf`; the rest sit beside the resource that needs them, so the file that creates a thing also creates the identity it runs as. Read the table by its third column: seven accounts run the services `make up` deploys, two run a job or a machine, one is the pipeline, six are fixtures (identities that exist only so a test can call the lane as someone it must refuse or admit), two run services a later module deploys on request, and one is declared for a job no target deploys yet.
+The kit declares 19 service accounts on a default lane (21 with the Google Chat door on, 23 with the Case Room's casework worker on too). Most live in `terraform/sa.tf`; the rest sit beside the resource that needs them, so the file that creates a thing also creates the identity it runs as. Read the table by its third column: seven accounts run the services `make up` deploys, two run a job or a machine, one is the pipeline, six are fixtures (identities that exist only so a test can call the lane as someone it must refuse or admit), two run services a later module deploys on request, and one is declared for a job no target deploys yet.
 
 The file's own first comment still says three accounts, as the README's layout does (ui, api, admin). Most accounts added since carry a comment saying why they are not a reuse of an older one:
 
@@ -186,7 +196,7 @@ Two columns carry the design. Who may call it is the caller graph: each service 
 
 A role you cannot hold yourself is a role you can borrow from any account you may become, so the grants on accounts matter as much as the grants they hold. The pipeline's account must act as every account it deploys a service as; that is inherent. What the kit controls is the list: 8 accounts named one by one, never `roles/iam.serviceAccountUser` on the project, which would include every account created later.
 
-Minting tokens is the other way in. `make up` ends its deploy step with `make operators`, which lets each address in `ADMIN_EMAILS` mint tokens as the UI's account and the outsider; that is how your shell calls the API as a surface would (lesson 1.1's setup does exactly that) and as a stranger would. Project Owner does not carry this permission, and the kit's first live run stopped on its absence.
+Minting tokens is the other way in. `make up` ends its deploy step with `make operators`, which lets each address in `ADMIN_EMAILS` mint tokens as the UI's account and the outsider; that is how your shell calls the API as a surface would (lesson 1.1's setup does exactly that) and as a stranger would. Project Owner does not carry this permission, and the kit's first live run stopped on its absence. A grant gcloud refuses fails the target, and so `make up`, with the address and the account named, rather than leaving a lane whose smoke cannot call the API; the placeholder `ADMIN_EMAILS` keeps when you pass none is skipped with a line that says so.
 
 #### One account's roles, with the reasons for the missing ones
 
@@ -220,7 +230,7 @@ Counting every resource block, with each `count` and `for_each` worked out for t
 
 #### The switches: off now, and refused once they have been on
 
-Some of the kit's resources exist only while a Makefile variable says so: jobs that need an image to exist first, alerts that need data first, a door that needs Google Workspace. All six are off on a first lane. The trap is turning one off again: a later plan without it would delete what it declared, so the plan's guard refuses, and its refusal names these switches.
+Some of the kit's resources exist only while a Makefile variable says so: jobs that need an image to exist first, alerts that need data first, a door that needs Google Workspace, and the worker that runs the Case Room's cases (lesson 10.12), whose image must exist first too. All seven are off on a first lane. The trap is turning one off again: a later plan without it would delete what it declared, so the plan's guard refuses, and its refusal names these switches.
 
 Nothing on this page turns a switch on. When a later lesson does, the rule is the same for all of them: keep the switch on every later `make plan` and `make up`, and on the other job targets, or the next plan stops.
 
@@ -262,6 +272,16 @@ A plan refused as stale (The saved plan is stale; create a new plan, or The sele
 
 Three narrow grants: read access to its own source bucket only, push access to the `documind` repository, and log writing. Not Editor, and not `roles/cloudbuild.builds.builder` on the project: either would let every build read, write and delete every object in every bucket, the uploads of customer documents included. `make build-access` also makes the bucket and the repository that `gcloud run deploy --source` builds through, in the lane's region and in `us-central1` for Module 9's small model, and gives the account the same read and push there.
 
+#### Then the documents: make up loads none
+
+`make up` builds every store and leaves every one of them empty. No document is uploaded, so the UI has nothing to answer from, lesson 0.4's smoke would be refused, and Module 1 would find no rows to read. The kit's corpus goes in with one target, `make ingest-corpus`: 31 files under `evals/corpus/` for acme, zeta and globex, 20 of them PDFs with 1,065 pages between them. Every PDF page goes through Document AI once, and that is nearly all of the cost; lesson 1.2 prices a full parse page by page.
+
+Turn one switch on first. The worker reads a PDF inline, inside the 600 seconds a push delivery allows, and five of the Acts run past 60 pages. On 9 December 2026 the 86-, 116- and 236-page Acts were cut off at 600 seconds and delivered again, each time paying Document AI again. The batch lane takes them instead: `make batch-job` declares the job with a plan and an apply, the apply records the switch in `terraform/lane-switches.mk` so every later plan keeps it, and deploying the services again gives the worker the job's name and a 60-page ceiling. `make deploy-services` deploys every service, not one: allow about ten minutes.
+
+The upload returns in seconds and the work happens behind it. Each object is one message to the worker. A short document is parsed, embedded and written inside its own request: on the author's lane on 11 December 2026 the last of them was indexed nine minutes after the upload. A PDF over the ceiling is not parsed there. The worker queues it and starts the batch job itself, one execution for each document it queues, so there is nothing for you to start. The 86- and 116-page Acts took 12 to 19 minutes each, and the 236-page Act about half an hour. When no execution is still running, read the ledger:
+
+`make sources` should list all 21 of acme's files as `indexed`, each with a chunk count. Two things can leave a file out. An execution with a number under `FAILED` met an error after it parsed its document, and the batch lane does not take a failed document again by itself. A file that `make dlq` lists was refused by the worker on every delivery, which is what a model the project cannot call does to the three images. The way back is the same for both: put the cause right, then run `make ingest-corpus` again. The worker skips every document it has already indexed, as a duplicate, and gives the rest a new delivery. A dead letter is a record of a delivery that failed, so it stays in `make dlq`'s list after its file has been put right; what counts then is the file's row in `make sources`. Lesson 1.5 opens both lanes up.
+
 ### Seven services, and the account each runs as
 
 The first proof: the services are up, and each runs as the account step 4 said it would.
@@ -294,6 +314,12 @@ A sign-in that fails before IAP's refusal page, with Google's Access blocked or 
 
 Its dry run prints the plan and writes nothing, so it can be read before it is trusted. This one was computed from `commands/lane.py` when this page was built, with your placeholders:
 
+#### The admin dashboard, the platform team's view
+
+The dashboard is its own service, `documind-admin`, behind IAP like the UI and admitting the same addresses in `ADMIN_EMAILS`. Its address follows the same pattern as every service's. The UI's Admin page links to it, because the UI's deploy sets `ADMIN_URL`:
+
+Open that address and sign in with the account in `ADMIN_EMAILS`. The Tenants, Audit Log, DLP and Ingestion tabs read Firestore and work at once. The Usage tab reads BigQuery views built over the usage log, which exist only after the first questions: lesson 0.4 runs `make bq-views` after its smoke, and until then the tab reports that a view is missing.
+
 ### What bills by the hour, in rupees
 
 Five kinds of resource cost money every hour they exist, whether anyone asks the lane a question or not.
@@ -310,7 +336,7 @@ What is not in the table matters as much. The seven Cloud Run services cost noth
 
 Twelve checks, each one block above, each with the value that proves it on your lane.
 
-Everything: the project went from blank to a running lane. 41 APIs are on. The state bucket you made yourself holds Terraform's record of 237 resources: 19 accounts with their roles, six buckets, Firestore with 17 indexes and four TTL fields, Vector Search with its deployed index, two Cloud SQL instances, Spanner, `rag_data` and `documind_observability` in BigQuery, a GKE cluster, the network, the alerts and the budget. Artifact Registry holds seven images; Cloud Run runs seven services and two jobs. Firestore holds the roster's 11 memberships and three data-region policies; RAG Engine holds empty corpora for acme and zeta. On your machine, `terraform/` is connected to the state and holds the saved inputs and the applied plan file. From the end of the apply, the rows of step 10 bill every hour. Lesson 0.4 proves the lane end to end, breaks it once on purpose, and switches it off.
+Everything: the project went from blank to a running lane. 41 APIs are on. The state bucket you made yourself holds Terraform's record of 237 resources: 19 accounts with their roles, six buckets, Firestore with 17 indexes and four TTL fields, Vector Search with its deployed index, two Cloud SQL instances, Spanner, `rag_data` and `documind_observability` in BigQuery, a GKE cluster, the network, the alerts and the budget. Artifact Registry holds seven images; Cloud Run runs seven services and two jobs. Firestore holds the roster's 11 memberships and three data-region policies; RAG Engine holds empty corpora for acme and zeta. On your machine, `terraform/` is connected to the state and holds the saved inputs and the applied plan file. From the end of the apply, the rows of step 10 bill every hour. Lesson 0.4 proves the lane end to end, breaks it once on purpose, and switches it off. Then the documents: the batch job and its hourly schedule (kept on by `terraform/lane-switches.mk`), the worker redeployed with a 60-page inline ceiling, and the 31 corpus files uploaded, parsed and indexed for acme, zeta and globex.
 
 Netsetos GenAI on GCP · Module 0 Setup · Lesson 0.3 Understand the project, identities and resource map, and deploy the lane · v5.0
 

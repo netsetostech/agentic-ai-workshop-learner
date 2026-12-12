@@ -85,23 +85,37 @@ https://documind-ui-NUMBER.asia-south1.run.app
 
 ### demo_04_make_preflight_what_the_lane_stands_on.py
 
-The script is short enough to read whole. It checks the tools (gcloud, terraform, make, python), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, and that the one Python package make roster needs is importable. Every check is a read, and every MISS line carries the command that fixes it. Run it with your state bucket. The Makefile and the script both default to the bucket named after the project, <project>-tfstate, the one lesson 0.3 created, and the cell exports that name unless you have already exported another: step 8 reads the state through it.
+The script is short enough to read whole. It checks the tools (gcloud, terraform, make, python), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, that the one Python package make roster needs is importable, and that the lane's model answers on your project. That last check is one call of a few tokens; every other check is a read. Every MISS line carries the command that fixes it. Run it with your state bucket. The Makefile and the script both default to the bucket named after the project, <project>-tfstate, the one lesson 0.3 created, and the cell exports that name unless you have already exported another: step 8 reads the state through it.
 
 **`step_01_make_preflight_what_the_lane_stands_on(session)` — make preflight: what the lane stands on / make preflight: what the lane stands on**
 
-The script is short enough to read whole. It checks the tools (gcloud, terraform, make, python), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, and that the one Python package make roster needs is importable. Every check is a read, and every MISS line carries the command that fixes it. Run it with your state bucket. The Makefile and the script both default to the bucket named after the project, <project>-tfstate, the one lesson 0.3 created, and the cell exports that name unless you have already exported another: step 8 reads the state through it.
+The script is short enough to read whole. It checks the tools (gcloud, terraform, make, python), that Terraform is at least 1.9, that gcloud is signed in, that the project exists and has billing, that the state bucket exists, that 22 APIs are enabled, that the one Python package make roster needs is importable, and that the lane's model answers on your project. That last check is one call of a few tokens; every other check is a read. Every MISS line carries the command that fixes it. Run it with your state bucket. The Makefile and the script both default to the bucket named after the project, <project>-tfstate, the one lesson 0.3 created, and the cell exports that name unless you have already exported another: step 8 reads the state through it.
 
 Operation: bash — run in the operator shell, in the kit (read-only; creates nothing; under a minute).
 
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/preflight.txt]
+ok    gcloud on PATH
+  ok    terraform on PATH
+  ok    make on PATH
+  ok    python on PATH
+  ok    terraform 1.16.6 (backend.tf wants >= 1.9)
+  ok    signed in as you@example.com
+  ok    project documind-ai-YOUR-ID exists
+  ok    billing linked
+  ok    state bucket gs://documind-ai-YOUR-ID-tfstate
+  ok    APIs enabled
+  ok    google-cloud-firestore for make roster
+  ok    model gemini-3.1-flash-lite answers on this project
+
+preflight clean - next: make plan, then make up
+not checkable from here: the OAuth consent screen (Google Auth Platform > Branding) - IAP needs it
 ```
 
 ### demo_05_make_smoke_one_line_per_check.py
 
-No guard-project, and no variables passed: smoke.py reads everything from its environment. These are the names it reads, and what it does when one is missing: Three of them decide who is asking and about what. DOCUMIND_PROJECT gives the identity: without DOCUMIND_IMPERSONATE_SA, the script impersonates documind-ui-sa in that project. DOCUMIND_TENANT gives the tenant, and its default is tenant-smoke. Hold on to that default; step 6 is about it. Run the script with no URL at all and it refuses, then prints its own checklist. This costs nothing and touches nothing: main() returns before it mints a token or opens a connection. The last required check asks the same question with no token at all. A service that answers everybody would pass every check above it, so this one asserts a refusal: 401 or 403, and anything else is a failure. Run it with the three variables, the tenant included. API, PROJECT and TENANT come from the setup block; TENANT is acme.
+No guard-project, and no variables passed: smoke.py reads everything from its environment. These are the names it reads, and what it does when one is missing: Three of them decide who is asking and about what. DOCUMIND_PROJECT gives the identity: without DOCUMIND_IMPERSONATE_SA, the script impersonates documind-ui-sa in that project. DOCUMIND_TENANT gives the tenant, and its default is tenant-smoke. Hold on to that default; step 6 is about it. Run the script with no URL at all and it refuses, then prints its own checklist. This costs nothing and touches nothing: main() returns before it mints a token or opens a connection. The last required check asks the same question with no token at all. A service that answers everybody would pass every check above it, so this one asserts a refusal: 401 or 403, and anything else is a failure. Run it with the three variables, the tenant included. API, PROJECT and TENANT come from the setup block; TENANT is acme. The smoke's questions were the lane's first usage rows. The admin dashboard's Usage tab reads BigQuery views over those rows, and make up skips building them while the rows do not exist yet, so build them now:
 
 **`step_01_make_smoke_one_line_per_check(session)` — make smoke: one line per check / make smoke: one line per check**
 
@@ -159,8 +173,28 @@ Operation: bash — run in the operator shell, in the kit (one question answered
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/smoke_green.txt]
+python smoke/smoke.py
+
+  DocuMind AI — live smoke test
+  target: https://documind-api-NUMBER.asia-south1.run.app
+  --------------------------------------------------------
+  [PASS] health  {"status":"ok"}
+  [PASS] ready  {"status":"ready"}
+  [PASS] query  answerable=True citations=3  'Generally, gratuity is payable to an employee after completing continu'
+  [PASS] vector tier  20 of 20 chunks came from the index
+  [PASS] no token refused  status=403
+  [ -- ] semantic cache  SEMANTIC_CACHE is off on this service (/version) — skipped
+  [info] sink rows today: 0
+  [info] tenant_daily not queryable yet — non-fatal
+  --------------------------------------------------------
+  5 pass · 0 fail
 ```
+
+**`step_03_now_the_admin_dashboard_s_usage_views(session)` — make smoke: one line per check / Now the admin dashboard's usage views**
+
+The smoke's questions were the lane's first usage rows. The admin dashboard's Usage tab reads BigQuery views over those rows, and make up skips building them while the rows do not exist yet, so build them now:
+
+Operation: bash — run in the operator shell.
 
 ### demo_06_break_it_once_a_tenant_nobody_lists.py
 
@@ -172,12 +206,28 @@ The same smoke without DOCUMIND_TENANT: one check fails, and you follow it to th
 
 Operation: bash — run in the operator shell, in the kit (the same smoke without a tenant: one check fails, on purpose).
 
-IDE adaptation: Run with the page's shell semantics: the cell prints its own exit status after a command (cmd; echo "exit $?"), and the page's prose says which commands here fail on purpose. Its expected output is not recorded yet, so the demo cannot read the failure from it. Every line runs, a put-back line included, and the step ends green; compare the printed status with the page.
+IDE adaptation: Run with the page's shell semantics: the page's expected output shows a command in this cell failing (a refusal, a red check, an oracle's FAIL), which is the cell's answer. Every line runs, a put-back line included, and the step ends green; compare the output with the expected window.
 
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/smoke_broken.txt]
+python smoke/smoke.py
+
+  DocuMind AI — live smoke test
+  target: https://documind-api-NUMBER.asia-south1.run.app
+  --------------------------------------------------------
+  [PASS] health  {"status":"ok"}
+  [PASS] ready  {"status":"ready"}
+  [FAIL] query  status=403 body={"detail":"not a member of this tenant"}
+  [PASS] no token refused  status=403
+  [ -- ] semantic cache  SEMANTIC_CACHE is off on this service (/version) — skipped
+  [info] sink rows today: 0
+  [info] tenant_daily rows: 0  <-- EMPTY. Ask five questions through the UI, then re-run. If it stays empty, check the sink filter matches BOTH event=query and event=stream.
+  --------------------------------------------------------
+  3 pass · 1 fail
+
+make: *** [Makefile:523: smoke] Error 1
+exit status: 2
 ```
 
 **`step_02_break_it_once_a_tenant_nobody_lists(session)` — Break it once: a tenant nobody lists / Break it once: a tenant nobody lists**
@@ -214,7 +264,13 @@ Operation: bash — run in the operator shell, in the kit (two Firestore reads; 
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/roster_read.txt]
+== tenant-smoke
+== acme
+documind-agent-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com
+documind-chat-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com
+documind-mcp-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com
+documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com
+you@example.com
 ```
 
 ### demo_07_rest_health_ready_and_version_by_hand.py
@@ -230,7 +286,19 @@ Operation: bash — run in the operator shell (four GETs; tok is the setup block
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/rest_reads.txt]
+GET /health
+WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+{"status":"ok"}
+HTTP 200
+GET /ready
+WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+{"status":"ready"}
+HTTP 200
+GET /version
+WARNING: This command is using service account impersonation. All API calls will be executed as [documind-ui-sa@documind-ai-YOUR-ID.iam.gserviceaccount.com].
+{"model_backend":"vertex","generator_model":"gemini-3.1-flash-lite","prompt":"documind-rag@v3","retrieval_mode":"dense","retrieval_backend":"vector","retrieval_graph":"off","graph_backend":"firestore","embedding":"text-embedding-005@1","retrieval_current_only":"off","semantic_cache":"off","git_sha":"dc3da9c"}
+HTTP 200
+GET /health with no token: HTTP 403
 ```
 
 ### demo_08_save_the_session_the_state_the_inputs_the_keys.py
@@ -246,7 +314,9 @@ Operation: bash — run in the operator shell, in the kit (reads one object's li
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/state_inputs.txt]
+453401  2026-12-11T14:26:14Z  gs://documind-ai-YOUR-ID-tfstate/documind/documind-ai-YOUR-ID/default.tfstate
+TOTAL: 1 objects, 453401 bytes (442.77kiB)
+['billing_account_id', 'deploy_ref', 'github_repository', 'github_repository_id', 'project_id', 'region']
 ```
 
 **`step_02_the_session_keys_in_your_home_directory(session)` — Save the session: the state, the inputs, the keys / The session keys, in your home directory**
@@ -312,7 +382,23 @@ Operation: bash — run in the operator shell (read-only: seven listings of what
 Expected shape, not a promised result:
 
 ```text
-[awaiting the author's run: data/standing_resources.txt]
+Using endpoint [https://asia-south1-aiplatform.googleapis.com/]
+DISPLAY_NAME       MACHINE_TYPE   MIN_REPLICA_COUNT
+documind-endpoint  e2-standard-2  1
+Using endpoint [https://asia-south1-aiplatform.googleapis.com/]
+DISPLAY_NAME     SHARD_SIZE
+documind-chunks  SHARD_SIZE_SMALL
+NAME            CONFIG                EDITION     PROCESSING_UNITS
+documind-graph  regional-asia-south1  ENTERPRISE  100
+NAME                 TIER         REGION       STATUS
+documind-gateway     db-f1-micro  asia-south1  RUNNABLE
+documind-checkpoint  db-f1-micro  asia-south1  RUNNABLE
+NAME                LOCATION     ENABLED  CURRENT_NODE_COUNT
+documind-autopilot  asia-south1           1
+NAME          MACHINE_TYPE   DISK_TYPE    DISK_SIZE_GB  LOCATIONS
+documind-lab  e2-standard-2  pd-standard  30            asia-south1-a
+NAME          MACHINE_TYPE  MIN_INSTANCES  MAX_INSTANCES
+documind-vpc  e2-micro      2              6
 ```
 
 ### demo_11_next_session_a_restored_shell.py
@@ -361,6 +447,6 @@ Run the listed cleanup sections in order, even after a failure; retain evidence 
 
 ## Source and coverage
 
-[Reading guide](GUIDE.md) retains explanatory prose and UI instructions from the lesson's main page, `Netsetos_GCP_Capstone_0.4_Prove_Switch_Off_WIX.html`. All 76 original windows are accounted for in `lesson_map.json`: executable steps, shared setup, or read-only examples. Reviewed source: `0925e73b92f0f407229bac5fab5f2a4694f0f5d0`.
+[Reading guide](GUIDE.md) retains explanatory prose and UI instructions from the lesson's main page, `Netsetos_GCP_Capstone_0.4_Prove_Switch_Off_WIX.html`. All 78 original windows are accounted for in `lesson_map.json`: executable steps, shared setup, or read-only examples. Reviewed source: `fe9b4393a0d3f895f2542d8a841e87aea8487cb2`.
 
 Source line numbers refer to the teaching HTML before generated IDE-link blocks. Use the numbered section anchor/heading to find the example in the rendered page; its link opens this same learner file.

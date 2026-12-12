@@ -32,7 +32,8 @@ CRITICAL = ("project_id", "region", "billing_account_id", "github_repository",
 TRUST = ("github_repository", "github_repository_id", "deploy_ref")
 WIF_ADDRESS = "google_iam_workload_identity_pool_provider.github"
 # The Makefile's switches that declare resources only while true: one left off deletes them, and the plan is refused.
-SWITCHES = ("DESK_JOB", "RECONCILE_JOB", "BATCH_JOB", "DESK_ROUTER_ALERTS", "DESK_GATE_ALERTS", "GCHAT_DOOR")
+SWITCHES = ("DESK_JOB", "RECONCILE_JOB", "BATCH_JOB", "DESK_ROUTER_ALERTS", "DESK_GATE_ALERTS", "GCHAT_DOOR",
+            "CASEWORK")
 
 
 class Stop(RuntimeError):
@@ -120,8 +121,9 @@ def inspect_plan(plan, expected):
     if blocked:
         raise Stop("Plan blocked: " + "; ".join(blocked) + ". A switch the lane was applied with may be off: give make "
                    "plan, make up, make desk-job, reconcile-job and batch-job the " + ", ".join(SWITCHES[:-1]) + " and "
-                   + SWITCHES[-1] + " of the last apply. Otherwise review Terraform configuration; do not delete data or "
-                   "remove state to bypass this check.")
+                   + SWITCHES[-1] + " of the last apply. ADMIN_EMAILS may not be the list of the last apply either: it "
+                   "names the alert channels and who IAP admits, and an empty one deletes them. Otherwise review "
+                   "Terraform configuration; do not delete data or remove state to bypass this check.")
 
 
 class Infrastructure:
@@ -319,9 +321,12 @@ class Infrastructure:
     def apply(self):
         path = self.check()
         self.check()  # Recheck immediately before mutation; apply itself is explicit approval.
+        switches = lane_switches(self.json_command(["terraform", "show", "-json", str(path)]))
         self.selected.unlink(missing_ok=True)
         path.with_suffix(path.suffix + ".checked.json").unlink(missing_ok=True)
         self.command(["terraform", "apply", "-lock-timeout=5m", "-parallelism=3", str(path)], capture=False)
+        kept = write_switches(self.directory, switches)
+        print(f"Kept for the next plan ({kept.name}): {', '.join(sorted(switches)) or 'no switch on'}")
 
 
 def arguments(argv=None):
@@ -342,6 +347,55 @@ def arguments(argv=None):
     if result.var and result.action != "plan":
         parser.error("--var is only supported for plan")
     return result
+
+
+# What the last apply was made with (11 December 2026): the switches above as Terraform names them, and the image a
+# switch's resources run once it is on, kept beside the state in terraform/lane-switches.mk, which mk/lane.mk reads
+# last. Before it, every later make plan had to repeat each switch by hand or inspect_plan refused it for the deletes;
+# now a lane keeps what it was applied with until a switch is given on the command line.
+SWITCH_VARS = {"DESK_JOB": "desk_job", "RECONCILE_JOB": "reconcile_job", "BATCH_JOB": "batch_job",
+               "DESK_ROUTER_ALERTS": "desk_router_alerts", "DESK_GATE_ALERTS": "desk_gate_alerts",
+               "GCHAT_DOOR": "gchat_door", "CASEWORK": "casework"}
+SWITCH_IMAGES = {"CASEWORK": ("CASEWORK_IMAGE", "casework_image")}
+# The lane's model (mk/lane.mk): kept when the plan names one that is not the kit's own, so a project that cannot call
+# gemini-3.6-flash names its model once. A switch's own model is kept only when it was given apart from the lane's.
+LANE_MODEL = ("LANE_MODEL", "lane_model", "gemini-3.6-flash")
+SWITCH_MODELS = {"CASEWORK": ("CASEWORK_MODEL", "casework_model")}
+SWITCHES_FILE = "lane-switches.mk"
+
+
+def lane_switches(plan):
+    """What a saved plan was made with, by Makefile names: the lane's model when it is not the kit's own, the switches
+    set true, the image each pins and a model given apart from the lane's. {} when there is nothing to keep."""
+    values = plan.get("variables", {})
+    out = {}
+    lane = str(values.get(LANE_MODEL[1], {}).get("value") or LANE_MODEL[2])
+    if lane != LANE_MODEL[2]:
+        out[LANE_MODEL[0]] = lane
+    for name in SWITCHES:
+        value = values.get(SWITCH_VARS[name], {}).get("value")
+        if value is True or str(value).lower() == "true":
+            out[name] = "true"
+            image = SWITCH_IMAGES.get(name)
+            if image and values.get(image[1], {}).get("value"):
+                out[image[0]] = str(values[image[1]]["value"])
+            model = SWITCH_MODELS.get(name)
+            if model and str(values.get(model[1], {}).get("value") or lane) != lane:
+                out[model[0]] = str(values[model[1]]["value"])
+    return out
+
+
+def write_switches(directory, switches):
+    """terraform/lane-switches.mk for these switches, or no file at all when none is on."""
+    path = Path(directory) / SWITCHES_FILE
+    if not switches:
+        path.unlink(missing_ok=True)
+        return path
+    head = ["# Written by commands/infrastructure.py after the last apply on this checkout's lane: the switches and the model",
+            "# it was applied with, which make reads last (mk/lane.mk), so the next make plan keeps them. One given on the",
+            "# command line still wins; delete this file to go back to the Makefile's defaults. Not committed.", ""]
+    path.write_text("\n".join(head + [f"{k} = {v}" for k, v in sorted(switches.items())]) + "\n")
+    return path
 
 
 def main(argv=None):

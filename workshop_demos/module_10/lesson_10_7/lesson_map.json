@@ -3,9 +3,9 @@
   "lesson": "10.7",
   "title": "Hand one question to the A2A peer, and stop loops and deadlocks",
   "source_kind": "main_html",
-  "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+  "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
   "source_page": "Netsetos_GCP_Capstone_10.7_A2A_Handoff_WIX.html",
-  "source_sha": "687e6663142d3602ab105d211e0fa11b3981a1f8",
+  "source_sha": "89489408668b6536aa64fb12b0c42eab2cab7994",
   "shared_setup_windows": [
     1
   ],
@@ -235,7 +235,7 @@
       "windows": [
         3
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         392
       ],
@@ -277,7 +277,7 @@
       "windows": [
         6
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         408
       ],
@@ -319,7 +319,7 @@
       "windows": [
         7
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         420
       ],
@@ -361,7 +361,7 @@
       "windows": [
         16
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         526
       ],
@@ -404,7 +404,7 @@
         21,
         24
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         628,
         646
@@ -461,7 +461,7 @@
         26,
         28
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         662,
         668
@@ -518,7 +518,7 @@
         31,
         33
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         713,
         741
@@ -575,7 +575,7 @@
         38,
         41
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         796,
         833
@@ -589,7 +589,7 @@
           "subheading": "Do it",
           "purpose": "Do it",
           "label": "bash — run in the operator shell, in the kit (the caller graph; offline, no gcloud)",
-          "expected": "python commands/check_callers.py --graph\neach service, the account it runs as, and the script that deploys it and binds its invokers:\n  documind-api    documind-api-sa       lesson-12.2.sh\n  documind-chat   documind-chat-sa      lesson-12.8.sh\n  documind-mcp    documind-mcp-sa       lesson-7.2.sh\n  documind-agent  documind-agent-sa     lesson-8.4.sh\n  documind-ui     documind-ui-sa        lesson-12.4.sh\n  documind-gchat  documind-gchat-sa     gchat.sh\n\nservice -> service: the caller's account holds roles/run.invoker on the callee\n  documind-chat -> documind-api\n  documind-chat -> documind-agent\n  documind-mcp -> documind-api\n  documind-agent -> documind-mcp\n  documind-ui -> documind-api\n  documind-ui -> documind-chat\n  documind-ui -> documind-mcp\n  documind-ui -> documind-agent\n  documind-gchat -> documind-chat\n\ncallers that run no service, so nothing calls them and they close no cycle: documind-evalacme-sa, documind-evalglobex-sa, documind-evalgrc-sa, documind-evalleaver-sa, documind-evalzeta-sa, documind-gchatpush-sa, documind-outsider-sa, gcp-sa-gsuiteaddons, gcp-sa-iap\n\nacyclic: documind-ui, documind-gchat, documind-chat, documind-agent, documind-mcp, documind-api\n  (each service may call only services after it, so no request can wait on itself)",
+          "expected": "python commands/check_callers.py --graph\neach service, the account it runs as, and the script that deploys it and binds its invokers:\n  documind-api    documind-api-sa       lesson-12.2.sh\n  documind-chat   documind-chat-sa      lesson-12.8.sh\n  documind-mcp    documind-mcp-sa       lesson-7.2.sh\n  documind-agent  documind-agent-sa     lesson-8.4.sh\n  documind-ui     documind-ui-sa        lesson-12.4.sh\n  documind-gchat  documind-gchat-sa     gchat.sh\n\nservice -> service: the caller's account holds roles/run.invoker on the callee\n  documind-chat -> documind-api\n  documind-chat -> documind-agent\n  documind-mcp -> documind-api\n  documind-agent -> documind-mcp\n  documind-ui -> documind-api\n  documind-ui -> documind-chat\n  documind-ui -> documind-mcp\n  documind-ui -> documind-agent\n  documind-gchat -> documind-chat\n\ncallers that run no service, so nothing calls them and they close no cycle: documind-casework-sa, documind-evalacme-sa, documind-evalglobex-sa, documind-evalgrc-sa, documind-evalleaver-sa, documind-evalzeta-sa, documind-gchatpush-sa, documind-outsider-sa, gcp-sa-gsuiteaddons, gcp-sa-iap\n\nacyclic: documind-ui, documind-gchat, documind-chat, documind-agent, documind-mcp, documind-api\n  (each service may call only services after it, so no request can wait on itself)",
           "adaptations": [],
           "id": "source_38",
           "function": "step_01_a_loop_among_the_lane_s_own_services_refus",
@@ -602,7 +602,7 @@
           "subheading": "Change it: an edge back from the peer to the chat",
           "purpose": "This loop in lesson-12.8.sh binds who may invoke documind-chat. Add documind-agent-sa to it, as an edit meant to let the peer ask the chat something would, then run the check, then put the file back.",
           "label": "bash — run in the operator shell, in the kit (Change-it: an edge back from the peer to the chat, then the kit put back)",
-          "expected": "-for who in documind-ui-sa documind-outsider-sa \\\n+for who in documind-ui-sa documind-agent-sa documind-outsider-sa \\\neach service, the account it runs as, and the script that deploys it and binds its invokers:\n  documind-api    documind-api-sa       lesson-12.2.sh\n  documind-chat   documind-chat-sa      lesson-12.8.sh\n  documind-mcp    documind-mcp-sa       lesson-7.2.sh\n  documind-agent  documind-agent-sa     lesson-8.4.sh\n  documind-ui     documind-ui-sa        lesson-12.4.sh\n  documind-gchat  documind-gchat-sa     gchat.sh\n\nservice -> service: the caller's account holds roles/run.invoker on the callee\n  documind-chat -> documind-api\n  documind-chat -> documind-agent\n  documind-mcp -> documind-api\n  documind-agent -> documind-chat\n  documind-agent -> documind-mcp\n  documind-ui -> documind-api\n  documind-ui -> documind-chat\n  documind-ui -> documind-mcp\n  documind-ui -> documind-agent\n  documind-gchat -> documind-chat\n\ncallers that run no service, so nothing calls them and they close no cycle: documind-evalacme-sa, documind-evalglobex-sa, documind-evalgrc-sa, documind-evalleaver-sa, documind-evalzeta-sa, documind-gchatpush-sa, documind-outsider-sa, gcp-sa-gsuiteaddons, gcp-sa-iap\n\ncycle: documind-chat -> documind-agent -> documind-chat\n  (documind-agent-sa may invoke documind-chat: a request can come back to a service that is waiting on it)\nexit 1\nacyclic: documind-ui, documind-gchat, documind-chat, documind-agent, documind-mcp, documind-api\n  (each service may call only services after it, so no request can wait on itself)",
+          "expected": "-for who in documind-ui-sa documind-outsider-sa \\\n+for who in documind-ui-sa documind-agent-sa documind-outsider-sa \\\neach service, the account it runs as, and the script that deploys it and binds its invokers:\n  documind-api    documind-api-sa       lesson-12.2.sh\n  documind-chat   documind-chat-sa      lesson-12.8.sh\n  documind-mcp    documind-mcp-sa       lesson-7.2.sh\n  documind-agent  documind-agent-sa     lesson-8.4.sh\n  documind-ui     documind-ui-sa        lesson-12.4.sh\n  documind-gchat  documind-gchat-sa     gchat.sh\n\nservice -> service: the caller's account holds roles/run.invoker on the callee\n  documind-chat -> documind-api\n  documind-chat -> documind-agent\n  documind-mcp -> documind-api\n  documind-agent -> documind-chat\n  documind-agent -> documind-mcp\n  documind-ui -> documind-api\n  documind-ui -> documind-chat\n  documind-ui -> documind-mcp\n  documind-ui -> documind-agent\n  documind-gchat -> documind-chat\n\ncallers that run no service, so nothing calls them and they close no cycle: documind-casework-sa, documind-evalacme-sa, documind-evalglobex-sa, documind-evalgrc-sa, documind-evalleaver-sa, documind-evalzeta-sa, documind-gchatpush-sa, documind-outsider-sa, gcp-sa-gsuiteaddons, gcp-sa-iap\n\ncycle: documind-chat -> documind-agent -> documind-chat\n  (documind-agent-sa may invoke documind-chat: a request can come back to a service that is waiting on it)\nexit 1\nacyclic: documind-ui, documind-gchat, documind-chat, documind-agent, documind-mcp, documind-api\n  (each service may call only services after it, so no request can wait on itself)",
           "adaptations": [
             "Read the check's refusal as the cell's answer: with the peer's account added to lesson-12.8.sh the check names the cycle and exits 1, which stopped the demo before the put-back line and left lesson-12.8.sh edited (22 October 2026). The file is put back first; the step fails only if the check let the edge through."
           ],
@@ -634,7 +634,7 @@
         47,
         48
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         956,
         959
@@ -690,7 +690,7 @@
       "windows": [
         52
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         1048
       ],
@@ -730,7 +730,7 @@
       "windows": [
         5
       ],
-      "source": "https://github.com/netsetos/agents_workshop_learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
+      "source": "https://github.com/netsetostech/agentic-ai-workshop-learner/blob/main/workshop_demos/module_10/lesson_10_7/GUIDE.md",
       "source_lines": [
         398
       ],
