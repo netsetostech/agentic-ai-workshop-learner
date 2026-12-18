@@ -41,6 +41,18 @@ ifeq ($(origin CASEWORK_MODEL),file)
 CASEWORK_MODEL = $(LANE_MODEL)
 endif
 
+# The image tag (18 December 2026): make tags every image with the short commit, the Makefile's GIT_SHA. rag_resume
+# (commands/session-restart.sh) exports the session's source snapshot as GIT_SHA, the full 40-character commit, and an
+# exported value beats the Makefile's ?=: after a resumed session every build, plan and deploy named tags make up never
+# built, and an apply that touched the batch job or the Case Room's worker stopped on "image not found" (lesson 0.6's
+# make up, after 0.4's rag_resume). So a full commit from the environment is shortened here; GIT_SHA=<tag> on the
+# command line, as CI gives its release tag, is used as given.
+ifeq ($(origin GIT_SHA),environment)
+ifeq ($(shell printf '%s' '$(GIT_SHA)' | grep -cxE '[0-9a-f]{40}'),1)
+override GIT_SHA := $(shell git rev-parse --short '$(GIT_SHA)' 2>/dev/null || printf '%s' '$(GIT_SHA)' | cut -c1-7)
+endif
+endif
+
 # The switches the last apply on this checkout's lane was made with, and the Case Room's image once it is on
 # (commands/infrastructure.py writes the file after every apply): read last, so the next make plan keeps them and the
 # plan check has nothing to refuse. A switch given on the command line still wins. Keep it last here: mk/lane.mk is included after agents.mk and casework.mk.
