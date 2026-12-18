@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -357,6 +358,29 @@ class LaneSwitchesAreKept(unittest.TestCase):
         self.assertEqual(infra.lane_switches(default), {"CASEWORK": "true", "CASEWORK_IMAGE": "r/casework:abc"})
         off = self.plan(lane_model="gemini-3.1-flash-lite", casework=False, casework_model="gemini-3.1-pro-preview")
         self.assertEqual(infra.lane_switches(off), {"LANE_MODEL": "gemini-3.1-flash-lite"})
+
+    def test_an_exported_full_commit_is_the_short_image_tag(self):
+        # 18 December 2026: rag_resume exports GIT_SHA as the session's full 40-character commit, and every image tag
+        # after it named one make up never built (lesson 0.6's apply stopped on "image not found"). mk/lane.mk shortens
+        # a full commit from the environment; one given on the command line, as CI gives its release tag, stays whole.
+        kit = Path(__file__).resolve().parents[2]
+        if not (shutil.which("make") and shutil.which("git")):
+            self.skipTest("make and git read make's own variables")
+        git = lambda *args: subprocess.run(["git", *args], cwd=kit, capture_output=True, text=True,     # noqa: E731
+                                           check=True).stdout.strip()
+        full, short = git("rev-parse", "HEAD"), git("rev-parse", "--short", "HEAD")
+        rule = 'tagcheck: ; @echo "$(GIT_SHA) $(notdir $(RECONCILE_IMAGE)) $$GIT_SHA"'
+
+        def tags(exported, *line):
+            env = {k: v for k, v in os.environ.items() if k not in ("GIT_SHA", "RECONCILE_IMAGE", "MAKEFLAGS")}
+            env.update({"GIT_SHA": exported} if exported is not None else {})
+            return subprocess.run(["make", "-s", "--no-print-directory", "--eval", rule, "tagcheck", *line], cwd=kit,
+                                  env=env, capture_output=True, text=True, check=True).stdout.split()
+
+        self.assertEqual(tags(None), [short, f"ingest:{short}"])                       # the default: the short commit
+        self.assertEqual(tags(full), [short, f"ingest:{short}", short])                # rag_resume's: shortened, recipes too
+        self.assertEqual(tags(None, f"GIT_SHA={full}"), [full, f"ingest:{full}", full])  # CI's: as given
+        self.assertEqual(tags("abc1234"), ["abc1234", "ingest:abc1234", "abc1234"])    # a short tag: as given
 
     def test_every_service_is_deployed_with_the_lanes_model(self):
         # One name, LANE_MODEL in mk/lane.mk: the API's two settings and the Case Room's follow it in make, the plan
